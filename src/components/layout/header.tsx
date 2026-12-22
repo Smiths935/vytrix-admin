@@ -3,6 +3,7 @@ import { Breadcrumbs } from '../breadcrumbs';
 import SearchInput from '../search-input';
 import { ThemeSelector } from '../themes/theme-selector';
 import { ThemeModeToggle } from '../themes/theme-mode-toggle';
+import { UserNav } from './user-nav';
 import { LanguageSwitcher } from '@/features/i18n/language-switcher';
 import { SidebarToggle } from './sidebar-toggle';
 import { NotificationCenter } from '@/features/notifications/components/notification-center';
@@ -27,6 +28,7 @@ export default function Header() {
           <ThemeSelector />
         </div>
         <NotificationCenter />
+        <UserNav />
       </div>
     </header>
   );

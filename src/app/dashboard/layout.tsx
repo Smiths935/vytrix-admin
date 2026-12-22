@@ -4,13 +4,14 @@ import Header from '@/components/layout/header';
 import { InfoSidebar } from '@/components/layout/info-sidebar';
 import { InfobarProvider } from '@/components/ui/infobar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { SessionSync } from '@/features/auth/components/session-sync';
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import { cookies } from 'next/headers';
 
 export const metadata: Metadata = {
-  title: 'Next Shadcn Dashboard Starter',
-  description: 'Basic dashboard with Next.js and Shadcn',
+  title: 'Vytrix Admin',
+  description: 'Vytrix marketplace back-office',
   robots: {
     index: false,
     follow: false
@@ -23,6 +24,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const defaultOpen = cookieStore.get('sidebar_state')?.value === 'true';
   return (
     <KBar>
+      <SessionSync />
       {/* Fixed-height shell: the sidebar sits on the --sidebar canvas and the page is an
           inset panel with a single scroller, so nothing needs calc(100vh - header) maths.
           The 2.375rem icon rail leaves 12px either side of the 32px icons. */}

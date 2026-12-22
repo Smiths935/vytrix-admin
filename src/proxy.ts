@@ -1,13 +1,15 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-export function proxy(_req: NextRequest) {
+// Redirects visitors without a session cookie to /login. The real access check is done by
+// vytrix-api on every call (RBAC + second factor); this only avoids showing empty pages.
+export function proxy(req: NextRequest) {
+  if (!req.cookies.get('vx_token')?.value) {
+    return NextResponse.redirect(new URL('/login', req.url));
+  }
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: [
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    '/(api|trpc)(.*)'
-  ]
+  matcher: ['/dashboard/:path*']
 };
