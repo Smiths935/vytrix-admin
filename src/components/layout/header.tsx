@@ -3,7 +3,7 @@ import { Breadcrumbs } from '../breadcrumbs';
 import SearchInput from '../search-input';
 import { ThemeSelector } from '../themes/theme-selector';
 import { ThemeModeToggle } from '../themes/theme-mode-toggle';
-import CtaGithub from './cta-github';
+import { LanguageSwitcher } from '@/features/i18n/language-switcher';
 import { SidebarToggle } from './sidebar-toggle';
 import { NotificationCenter } from '@/features/notifications/components/notification-center';
 
@@ -21,7 +21,7 @@ export default function Header() {
 
       <div className='flex shrink-0 items-center gap-1'>
         <SearchInput />
-        <CtaGithub />
+        <LanguageSwitcher />
         <ThemeModeToggle />
         <div className='hidden sm:block'>
           <ThemeSelector />

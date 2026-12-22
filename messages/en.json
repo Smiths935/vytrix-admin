@@ -1,0 +1,30 @@
+{
+  "app": { "name": "Vytrix Admin", "description": "Vytrix marketplace back-office" },
+  "nav": {
+    "Dashboard": "Dashboard",
+    "Product": "Products",
+    "Users": "Users",
+    "Account": "Account",
+    "Notifications": "Notifications",
+    "Settings": "Settings",
+    "Login": "Sign in"
+  },
+  "common": { "language": "Language", "french": "Français", "english": "English" },
+  "auth": {
+    "title": "Back-office sign in",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "mfaTitle": "Second factor",
+    "mfaHelp": "Enter the 6-digit code from your authenticator app.",
+    "mfaCode": "Code",
+    "verify": "Verify",
+    "enrollTitle": "Enable two-factor authentication",
+    "enrollHelp": "Scan this QR code with your authenticator app, then enter the code.",
+    "signOut": "Sign out",
+    "notStaff": "Access reserved to the Vytrix team.",
+    "invalidCredentials": "Wrong email or password.",
+    "invalidCode": "Invalid or expired code.",
+    "genericError": "Something went wrong. Please try again."
+  }
+}

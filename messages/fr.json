@@ -1,0 +1,30 @@
+{
+  "app": { "name": "Vytrix Admin", "description": "Back-office de la marketplace Vytrix" },
+  "nav": {
+    "Dashboard": "Tableau de bord",
+    "Product": "Produits",
+    "Users": "Utilisateurs",
+    "Account": "Compte",
+    "Notifications": "Notifications",
+    "Settings": "Paramètres",
+    "Login": "Connexion"
+  },
+  "common": { "language": "Langue", "french": "Français", "english": "English" },
+  "auth": {
+    "title": "Connexion au back-office",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "signIn": "Se connecter",
+    "mfaTitle": "Second facteur",
+    "mfaHelp": "Saisissez le code à 6 chiffres de votre application d'authentification.",
+    "mfaCode": "Code",
+    "verify": "Valider",
+    "enrollTitle": "Activer la double authentification",
+    "enrollHelp": "Scannez ce QR code avec votre application d'authentification, puis saisissez le code.",
+    "signOut": "Se déconnecter",
+    "notStaff": "Accès réservé à l'équipe Vytrix.",
+    "invalidCredentials": "E-mail ou mot de passe incorrect.",
+    "invalidCode": "Code invalide ou expiré.",
+    "genericError": "Une erreur est survenue. Réessayez."
+  }
+}

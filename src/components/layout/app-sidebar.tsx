@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/sidebar';
 import { navGroups } from '@/config/nav-config';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
+import { useNavTitle } from '@/hooks/use-nav-title';
 import { cn } from '@/lib/utils';
 import type { NavGroup, NavItem } from '@/types';
 import Link from 'next/link';
@@ -95,6 +96,7 @@ function getActiveUrl(pathname: string, groups: NavGroup[]) {
 }
 
 function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string }) {
+  const tn = useNavTitle();
   const { state, isMobile, setOpenMobile } = useSidebar();
   const Icon = item.icon ? Icons[item.icon] : Icons.logo;
   const children = item.items ?? [];
@@ -108,17 +110,17 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
           render={
             <Link
               href={item.url}
-              aria-label={item.title}
+              aria-label={tn(item.title)}
               aria-current={active ? 'page' : undefined}
             />
           }
-          tooltip={item.title}
+          tooltip={tn(item.title)}
           isActive={active}
           className={itemClass}
           onClick={closeMobile}
         >
           <Icon />
-          <span>{item.title}</span>
+          <span>{tn(item.title)}</span>
         </SidebarMenuButton>
       </SidebarMenuItem>
     );
@@ -134,7 +136,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
           <DropdownMenuTrigger
             render={
               <SidebarMenuButton
-                tooltip={item.title}
+                tooltip={tn(item.title)}
                 isActive={hasActiveChild}
                 className={cn(
                   itemClass,
@@ -144,7 +146,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
             }
           >
             <Icon />
-            <span>{item.title}</span>
+            <span>{tn(item.title)}</span>
           </DropdownMenuTrigger>
           {/* sideOffset 16 clears the rail's own padding so the menu doesn't touch the panel */}
           <DropdownMenuContent
@@ -156,7 +158,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
             <DropdownMenuGroup className='border-b px-2.5 py-2'>
               <DropdownMenuLabel className='text-foreground flex items-center gap-2 p-0 text-sm'>
                 <Icon className='text-muted-foreground size-4' />
-                {item.title}
+                {tn(item.title)}
                 <span className='text-muted-foreground ml-auto text-xs font-normal tabular-nums'>
                   {children.length}
                 </span>
@@ -172,7 +174,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
                     render={
                       <Link
                         href={child.url}
-                        aria-label={child.title}
+                        aria-label={tn(child.title)}
                         aria-current={active ? 'page' : undefined}
                       />
                     }
@@ -182,7 +184,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
                     )}
                   >
                     {ChildIcon && <ChildIcon />}
-                    {child.title}
+                    {tn(child.title)}
                   </DropdownMenuItem>
                 );
               })}
@@ -200,14 +202,14 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
       <CollapsibleTrigger
         render={
           <SidebarMenuButton
-            tooltip={item.title}
+            tooltip={tn(item.title)}
             isActive={item.url === activeUrl}
             className={cn('group/collapsible', itemClass, branchActive && branchActiveClass)}
           />
         }
       >
         {item.icon && <Icon />}
-        <span>{item.title}</span>
+        <span>{tn(item.title)}</span>
         <Icons.chevronRight className='ml-auto transition-transform duration-200 group-data-panel-open/collapsible:rotate-90' />
       </CollapsibleTrigger>
       <CollapsibleContent>
@@ -220,7 +222,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
                   render={
                     <Link
                       href={child.url}
-                      aria-label={child.title}
+                      aria-label={tn(child.title)}
                       aria-current={active ? 'page' : undefined}
                     />
                   }
@@ -228,7 +230,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
                   className={subItemClass}
                   onClick={closeMobile}
                 >
-                  <span>{child.title}</span>
+                  <span>{tn(child.title)}</span>
                 </SidebarMenuSubButton>
               </SidebarMenuSubItem>
             );
