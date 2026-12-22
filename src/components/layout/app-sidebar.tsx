@@ -6,7 +6,6 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import {
@@ -24,16 +23,13 @@ import {
   SidebarMenuSubItem,
   useSidebar
 } from '@/components/ui/sidebar';
-import { UserAvatarProfile } from '@/components/user-avatar-profile';
 import { navGroups } from '@/config/nav-config';
-import { useClerk, useOrganization, useUser } from '@clerk/nextjs';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
 import { cn } from '@/lib/utils';
 import type { NavGroup, NavItem } from '@/types';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Icons } from '../icons';
-import { OrgSwitcher } from '../org-switcher';
+import { Icons } from '@/components/icons';
 
 // Nav styling lives here so ui/sidebar.tsx stays identical to upstream.
 // Active = soft pill + medium weight + primary-coloured icon. Hover is the same pill at 30%,
@@ -56,9 +52,7 @@ export default function AppSidebar() {
 
   return (
     <Sidebar collapsible='icon' variant='inset'>
-      <SidebarHeader className={railPadding}>
-        <OrgSwitcher />
-      </SidebarHeader>
+      <SidebarHeader className={railPadding} />
       <SidebarContent className='overflow-x-hidden'>
         {filteredGroups.map((group) => (
           <SidebarGroup key={group.label || 'ungrouped'} className={railPadding}>
@@ -152,16 +146,23 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
             <Icon />
             <span>{item.title}</span>
           </DropdownMenuTrigger>
-          {/* Matches the other sidebar menus (org switcher, user menu): 16px off the
-              rail, default padding, plain muted label. The group isn't a link, so no icon */}
+          {/* sideOffset 16 clears the rail's own padding so the menu doesn't touch the panel */}
           <DropdownMenuContent
             side='right'
             align='start'
             sideOffset={16}
-            className='w-auto min-w-56'
+            className='w-auto min-w-56 p-0 shadow-lg'
           >
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>{item.title}</DropdownMenuLabel>
+            <DropdownMenuGroup className='border-b px-2.5 py-2'>
+              <DropdownMenuLabel className='text-foreground flex items-center gap-2 p-0 text-sm'>
+                <Icon className='text-muted-foreground size-4' />
+                {item.title}
+                <span className='text-muted-foreground ml-auto text-xs font-normal tabular-nums'>
+                  {children.length}
+                </span>
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuGroup className='max-h-96 overflow-y-auto p-1'>
               {children.map((child) => {
                 const ChildIcon = child.icon ? Icons[child.icon] : null;
                 const active = child.url === activeUrl;
@@ -239,9 +240,6 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
 }
 
 function NavUser() {
-  const { user } = useUser();
-  const { organization } = useOrganization();
-  const { signOut } = useClerk();
   const router = useRouter();
   const { isMobile, state } = useSidebar();
   const railMenu = state === 'collapsed' && !isMobile;
@@ -258,7 +256,8 @@ function NavUser() {
               />
             }
           >
-            {user && <UserAvatarProfile className='size-8 rounded-lg' showInfo user={user} />}
+            <Icons.account />
+            <span className='truncate'>Account</span>
             <Icons.chevronsUpDown className='text-muted-foreground ml-auto size-4' />
           </DropdownMenuTrigger>
           {/* Desktop: opens to the right, bottom edge aligned with the content panel
@@ -272,22 +271,7 @@ function NavUser() {
             alignOffset={isMobile ? 0 : -8}
           >
             <DropdownMenuGroup>
-              <DropdownMenuLabel className='text-foreground px-1.5 py-1.5 font-normal'>
-                {user && <UserAvatarProfile className='size-8 rounded-lg' showInfo user={user} />}
-              </DropdownMenuLabel>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem onClick={() => router.push('/dashboard/profile')}>
-                <Icons.account />
-                Profile
-              </DropdownMenuItem>
-              {organization && (
-                <DropdownMenuItem onClick={() => router.push('/dashboard/billing')}>
-                  <Icons.creditCard />
-                  Billing
-                </DropdownMenuItem>
-              )}
+              <DropdownMenuLabel>Account</DropdownMenuLabel>
               <DropdownMenuItem onClick={() => router.push('/dashboard/notifications')}>
                 <Icons.notification />
                 Notifications
@@ -295,13 +279,6 @@ function NavUser() {
               <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>
                 <Icons.settings />
                 Settings
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem onClick={() => signOut({ redirectUrl: '/auth/sign-in' })}>
-                <Icons.logout aria-hidden />
-                Sign out
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>
