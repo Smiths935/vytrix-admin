@@ -74,7 +74,10 @@
     "verifyEmailFailed": "Your e-mail address is not verified and the link could not be sent. Try again later.",
     "totpDisabled": "Two-factor authentication is not turned on in the Firebase project yet. Tell an administrator.",
     "tooManyRequests": "Too many attempts. Wait a few minutes.",
-    "sessionExpired": "The sign-in has expired. Enter your password again."
+    "sessionExpired": "The sign-in has expired. Enter your password again.",
+    "forgotPassword": "Forgot or never set a password?",
+    "emailFirst": "Enter your e-mail address first.",
+    "resetSent": "If an account uses this address, a link to choose the password has just been sent. Check your spam folder too."
   },
   "table": {
     "loading": "Loading…",

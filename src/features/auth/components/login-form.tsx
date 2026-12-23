@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import {
   getMultiFactorResolver,
   sendEmailVerification,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   TotpMultiFactorGenerator,
@@ -96,6 +97,7 @@ export function LoginForm() {
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function finish(user: User) {
@@ -109,9 +111,30 @@ export function LoginForm() {
     }
   }
 
+  async function resetPassword() {
+    setError(null);
+    setNotice(null);
+    if (!email.trim()) return setError(t('emailFirst'));
+    setBusy(true);
+    try {
+      await sendPasswordResetEmail(firebaseAuth(), email.trim());
+      setNotice(t('resetSent'));
+    } catch (err) {
+      const code = codeOf(err);
+      // Same answer for an unknown address, so the page does not reveal who has an account.
+      if (code === 'auth/user-not-found') setNotice(t('resetSent'));
+      else if (code === 'auth/too-many-requests') setError(t('tooManyRequests'));
+      else if (code === 'auth/invalid-email') setError(t('emailFirst'));
+      else setError(t('genericError'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function signIn(enrolled: boolean) {
     setBusy(true);
     setError(null);
+    setNotice(null);
     try {
       const { user } = await signInWithEmailAndPassword(firebaseAuth(), email, password);
       await finish(user);
@@ -212,9 +235,19 @@ export function LoginForm() {
           {error}
         </p>
       )}
+      {notice && (
+        <p role='status' className='text-muted-foreground text-sm'>
+          {notice}
+        </p>
+      )}
       <Button type='submit' disabled={busy}>
         {step.name === 'mfa' ? t('verify') : t('signIn')}
       </Button>
+      {step.name === 'credentials' && (
+        <Button type='button' variant='link' disabled={busy} onClick={resetPassword}>
+          {t('forgotPassword')}
+        </Button>
+      )}
     </form>
   );
 }
