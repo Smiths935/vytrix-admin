@@ -13,9 +13,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { apiClient } from '@/lib/api-client';
+import { api } from '@/lib/api/client';
 import { firebaseAuth } from '@/lib/firebase';
-import type { StaffMe } from '../api';
 
 type Step = 'credentials' | 'mfa';
 
@@ -40,7 +39,8 @@ export function LoginForm() {
       body: JSON.stringify({ token: await user.getIdToken(true) })
     });
     try {
-      await apiClient<StaffMe>('/backend/me/');
+      const { error } = await api.GET('/api/v1/admin/me/');
+      if (error) throw new Error('forbidden');
     } catch {
       await signOut(firebaseAuth());
       throw new Error('notStaff');
