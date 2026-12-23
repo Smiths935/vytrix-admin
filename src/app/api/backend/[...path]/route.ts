@@ -1,4 +1,4 @@
-import { backendFetch } from '@/lib/backend';
+import { ApiTimeoutError, backendFetch } from '@/lib/backend';
 
 const PASSED_HEADERS = ['content-type', 'content-disposition', 'x-content-type-options'];
 
@@ -20,8 +20,15 @@ async function proxy(req: Request, ctx: { params: Promise<{ path: string[] }> })
       headers: { 'Content-Type': req.headers.get('content-type') ?? 'application/json' },
       body: hasBody ? await req.arrayBuffer() : undefined
     });
-  } catch {
-    return Response.json({ detail: 'vytrix-api unreachable' }, { status: 502 });
+  } catch (err) {
+    if (err instanceof ApiTimeoutError) {
+      // A write may still have gone through: the staff member must look before trying again.
+      const detail = hasBody
+        ? 'Le serveur Vytrix tarde à répondre. Vérifiez le résultat avant de recommencer.'
+        : 'Le serveur Vytrix ne répond pas.';
+      return Response.json({ detail }, { status: 504 });
+    }
+    return Response.json({ detail: 'Le serveur Vytrix est injoignable.' }, { status: 502 });
   }
   // Staff data (identity documents included) is never cached by the browser or a CDN.
   const headers = new Headers({ 'Cache-Control': 'no-store' });

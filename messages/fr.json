@@ -77,7 +77,8 @@
     "sessionExpired": "La connexion a expiré. Saisissez à nouveau votre mot de passe.",
     "forgotPassword": "Mot de passe oublié ou jamais créé ?",
     "emailFirst": "Saisissez d'abord votre adresse e-mail.",
-    "resetSent": "Si un compte existe avec cette adresse, un lien pour choisir le mot de passe vient d'être envoyé. Regardez aussi les courriers indésirables."
+    "resetSent": "Si un compte existe avec cette adresse, un lien pour choisir le mot de passe vient d'être envoyé. Regardez aussi les courriers indésirables.",
+    "serverDown": "Vos identifiants sont corrects, mais le serveur Vytrix ne répond pas. Réessayez dans un instant."
   },
   "table": {
     "loading": "Chargement…",

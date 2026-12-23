@@ -28,7 +28,13 @@ type Step =
   | { name: 'mfa'; resolver: MultiFactorResolver; enrolled: boolean }
   | { name: 'enroll'; user: User; secret: TotpSecret };
 
-type Message = 'notStaff' | 'verifyEmail' | 'verifyEmailFailed' | 'totpDisabled' | 'genericError';
+type Message =
+  | 'notStaff'
+  | 'verifyEmail'
+  | 'verifyEmailFailed'
+  | 'totpDisabled'
+  | 'serverDown'
+  | 'genericError';
 
 /** Stops the sign-in with a message of the `auth` namespace. */
 class LoginError extends Error {
@@ -62,9 +68,9 @@ async function checkStaff(user: User): Promise<'ok' | 'needsSetup'> {
     unwrap(await api.GET('/api/v1/admin/me/'));
     return 'ok';
   } catch (err) {
-    if (!(err instanceof ApiError) || ![401, 403].includes(err.status)) {
-      throw new LoginError('genericError');
-    }
+    if (!(err instanceof ApiError)) throw new LoginError('genericError');
+    if (err.status >= 500) throw new LoginError('serverDown');
+    if (![401, 403].includes(err.status)) throw new LoginError('genericError');
     // The API has no error code for these two cases, only its messages.
     if (/TOTP|adresse e-mail/.test(err.detail ?? '')) return 'needsSetup';
     throw new LoginError('notStaff');

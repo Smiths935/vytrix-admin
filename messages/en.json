@@ -77,7 +77,8 @@
     "sessionExpired": "The sign-in has expired. Enter your password again.",
     "forgotPassword": "Forgot or never set a password?",
     "emailFirst": "Enter your e-mail address first.",
-    "resetSent": "If an account uses this address, a link to choose the password has just been sent. Check your spam folder too."
+    "resetSent": "If an account uses this address, a link to choose the password has just been sent. Check your spam folder too.",
+    "serverDown": "Your credentials are correct, but the Vytrix server is not responding. Try again in a moment."
   },
   "table": {
     "loading": "Loading…",
