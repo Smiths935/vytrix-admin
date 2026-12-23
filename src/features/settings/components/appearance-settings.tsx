@@ -1,10 +1,9 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { Icons } from '@/components/icons';
-import { useThemeConfig } from '@/components/themes/active-theme';
-import { THEMES } from '@/components/themes/theme.config';
 import {
   Field,
   FieldContent,
@@ -16,13 +15,11 @@ import {
 } from '@/components/ui/field';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useSidebar } from '@/components/ui/sidebar';
-import { cn } from '@/lib/utils';
-import { SettingsSection } from './settings-section';
 
 const MODES = [
-  { value: 'light', label: 'Light', icon: Icons.sun },
-  { value: 'dark', label: 'Dark', icon: Icons.moon },
-  { value: 'system', label: 'System', icon: Icons.laptop }
+  { value: 'light', icon: Icons.sun },
+  { value: 'dark', icon: Icons.moon },
+  { value: 'system', icon: Icons.laptop }
 ] as const;
 
 // next-themes only knows the mode in the browser; render no selection on the server
@@ -35,58 +32,28 @@ function useMounted() {
   );
 }
 
-/** Applies instantly, like the header's theme picker: there is nothing to save. */
+/** Applies instantly and is remembered on this device: there is nothing to save. */
 export function AppearanceSettings() {
-  const { activeTheme, setActiveTheme } = useThemeConfig();
-  const { theme, resolvedTheme, setTheme } = useTheme();
+  const t = useTranslations('preferences');
+  const { theme, setTheme } = useTheme();
   const { open, setOpen } = useSidebar();
   const mounted = useMounted();
-  const dark = mounted && resolvedTheme === 'dark';
 
   return (
-    <SettingsSection
-      title='Appearance'
-      description='Pick a theme and mode. Changes apply right away and are remembered on this device.'
-    >
+    <div className='flex max-w-2xl flex-col gap-6'>
       <FieldSet>
-        <FieldLegend variant='label'>Theme</FieldLegend>
-        <FieldDescription>
-          Each card is drawn with that theme&apos;s own colors and fonts.
-        </FieldDescription>
-        <RadioGroup
-          value={activeTheme}
-          onValueChange={(value) => setActiveTheme(String(value))}
-          className='grid-cols-2 sm:grid-cols-3'
-        >
-          {THEMES.map((t) => (
-            <FieldLabel
-              key={t.value}
-              htmlFor={`theme-${t.value}`}
-              className='gap-0 overflow-hidden'
-            >
-              <ThemeSwatch theme={t.value} dark={dark} />
-              <Field orientation='horizontal'>
-                <FieldTitle className='flex-1'>{t.name}</FieldTitle>
-                <RadioGroupItem id={`theme-${t.value}`} value={t.value} />
-              </Field>
-            </FieldLabel>
-          ))}
-        </RadioGroup>
-      </FieldSet>
-
-      <FieldSet>
-        <FieldLegend variant='label'>Mode</FieldLegend>
+        <FieldLegend variant='label'>{t('mode')}</FieldLegend>
         <RadioGroup
           value={mounted ? (theme ?? 'system') : ''}
           onValueChange={(value) => setTheme(String(value))}
-          className='grid-cols-3'
+          className='sm:grid-cols-3'
         >
-          {MODES.map(({ value, label, icon: Icon }) => (
+          {MODES.map(({ value, icon: Icon }) => (
             <FieldLabel key={value} htmlFor={`mode-${value}`}>
               <Field orientation='horizontal'>
                 <FieldContent className='flex-row items-center gap-2'>
                   <Icon className='text-muted-foreground size-4' />
-                  <FieldTitle>{label}</FieldTitle>
+                  <FieldTitle>{t(value)}</FieldTitle>
                 </FieldContent>
                 <RadioGroupItem id={`mode-${value}`} value={value} />
               </Field>
@@ -96,64 +63,23 @@ export function AppearanceSettings() {
       </FieldSet>
 
       <FieldSet>
-        <FieldLegend variant='label'>Sidebar</FieldLegend>
-        <FieldDescription>
-          How the sidebar starts on desktop. ⌘B toggles it any time.
-        </FieldDescription>
+        <FieldLegend variant='label'>{t('sidebar')}</FieldLegend>
+        <FieldDescription>{t('sidebarHelp')}</FieldDescription>
         <RadioGroup
           value={open ? 'expanded' : 'collapsed'}
           onValueChange={(value) => setOpen(value === 'expanded')}
-          className='grid-cols-2'
+          className='sm:grid-cols-2'
         >
-          {[
-            { value: 'expanded', label: 'Expanded', hint: 'Icons and labels' },
-            { value: 'collapsed', label: 'Collapsed', hint: 'Icons only' }
-          ].map((option) => (
-            <FieldLabel key={option.value} htmlFor={`sidebar-${option.value}`}>
+          {(['expanded', 'collapsed'] as const).map((value) => (
+            <FieldLabel key={value} htmlFor={`sidebar-${value}`}>
               <Field orientation='horizontal'>
-                <FieldContent>
-                  <FieldTitle>{option.label}</FieldTitle>
-                  <FieldDescription>{option.hint}</FieldDescription>
-                </FieldContent>
-                <RadioGroupItem id={`sidebar-${option.value}`} value={option.value} />
+                <FieldTitle>{t(value)}</FieldTitle>
+                <RadioGroupItem id={`sidebar-${value}`} value={value} />
               </Field>
             </FieldLabel>
           ))}
         </RadioGroup>
       </FieldSet>
-    </SettingsSection>
-  );
-}
-
-/**
- * A tiny dashboard drawn inside its own `data-theme`, so the theme's tokens (and its dark
- * variant, via `.dark` on the same element) apply to this subtree only.
- */
-function ThemeSwatch({ theme, dark }: { theme: string; dark: boolean }) {
-  return (
-    <div
-      aria-hidden='true'
-      data-theme={theme}
-      className={cn(
-        'bg-sidebar flex h-[80px] w-full gap-[6px] border-b p-[6px] font-sans',
-        dark && 'dark'
-      )}
-    >
-      <div className='flex w-[20px] flex-col gap-[4px] pt-[4px]'>
-        <span className='bg-sidebar-primary size-[12px] rounded-sm' />
-        <span className='bg-sidebar-foreground/30 h-[4px] w-[12px] rounded-full' />
-        <span className='bg-sidebar-foreground/30 h-[4px] w-[12px] rounded-full' />
-        <span className='bg-sidebar-foreground/30 h-[4px] w-[12px] rounded-full' />
-      </div>
-      <div className='bg-background text-foreground flex flex-1 flex-col gap-[4px] rounded-md p-[6px] shadow-xs'>
-        <span className='text-[10px] leading-none font-semibold'>Aa</span>
-        <div className='flex flex-1 items-end gap-[2px]'>
-          {[45, 70, 55, 90, 65].map((h, i) => (
-            <span key={i} className='bg-chart-1 flex-1 rounded-[2px]' style={{ height: `${h}%` }} />
-          ))}
-        </div>
-        <span className='bg-primary h-[6px] w-[32px] rounded-full' />
-      </div>
     </div>
   );
 }

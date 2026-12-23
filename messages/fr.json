@@ -8,7 +8,6 @@
     "Product": "Produits",
     "Users": "Utilisateurs",
     "Account": "Compte",
-    "Notifications": "Notifications",
     "Settings": "Paramètres",
     "Login": "Connexion",
     "Overview": "Vue d'ensemble",
@@ -54,12 +53,22 @@
     "mfaCode": "Code",
     "verify": "Valider",
     "enrollTitle": "Activer la double authentification",
-    "enrollHelp": "Scannez ce QR code avec votre application d'authentification, puis saisissez le code.",
+    "enrollHelp": "Scannez ce QR code avec une application d'authentification (Google Authenticator, Microsoft Authenticator…), puis saisissez le code affiché.",
     "signOut": "Se déconnecter",
     "notStaff": "Accès réservé à l'équipe Vytrix.",
     "invalidCredentials": "E-mail ou mot de passe incorrect.",
     "invalidCode": "Code invalide ou expiré.",
-    "genericError": "Une erreur est survenue. Réessayez."
+    "genericError": "Une erreur est survenue. Réessayez.",
+    "enrollQr": "QR code de la double authentification",
+    "enrollManual": "Impossible de scanner ? Saisissez cette clé dans l'application :",
+    "enrollConfirm": "Activer",
+    "enrollFailed": "L'activation a échoué. Rechargez la page et recommencez.",
+    "enrolledHelp": "Double authentification activée. Attendez le prochain code de votre application, puis saisissez-le pour vous connecter.",
+    "verifyEmail": "Votre adresse e-mail n'est pas encore vérifiée. Nous venons de vous envoyer un lien : ouvrez-le, puis reconnectez-vous.",
+    "verifyEmailFailed": "Votre adresse e-mail n'est pas vérifiée et le lien n'a pas pu être envoyé. Réessayez plus tard.",
+    "totpDisabled": "La double authentification n'est pas encore activée dans le projet Firebase. Prévenez un administrateur.",
+    "tooManyRequests": "Trop de tentatives. Patientez quelques minutes.",
+    "sessionExpired": "La connexion a expiré. Saisissez à nouveau votre mot de passe."
   },
   "table": {
     "loading": "Chargement…",
@@ -107,17 +116,32 @@
     "status": "Statut",
     "active": "Actif",
     "inactive": "Inactif",
-    "roleName": "Nom",
+    "add": "Ajouter un membre",
+    "changeRole": "Changer le rôle",
+    "reactivate": "Réactiver",
+    "deactivate": "Retirer de l'équipe",
+    "assignHelp": "La personne doit déjà avoir un compte Vytrix. Elle activera la double authentification à sa première connexion.",
+    "deactivateHelp": "Cette personne perd tout de suite l'accès au back-office. Son compte Vytrix n'est pas touché.",
+    "you": "Vous",
+    "unknownAccount": "Aucun compte Vytrix n'utilise cet e-mail."
+  },
+  "roles": {
+    "title": "Rôles et permissions",
+    "description": "Chaque membre du staff a un seul rôle.",
+    "name": "Nom",
     "permissions": "Permissions",
     "members": "Membres",
     "type": "Type",
     "system": "Système",
     "custom": "Personnalisé",
-    "roleDescription": "Description"
-  },
-  "roles": {
-    "title": "Rôles et permissions",
-    "description": "Chaque membre du staff a un seul rôle."
+    "roleDescription": "Description",
+    "create": "Créer un rôle",
+    "edit": "Modifier les droits",
+    "delete": "Supprimer",
+    "view": "Voir les droits",
+    "editHelp": "{count, plural, =0 {Aucun membre n'a ce rôle.} one {Le changement s'applique tout de suite à # membre.} other {Le changement s'applique tout de suite à # membres.}}",
+    "deleteHelp": "Aucun membre n'a ce rôle. La suppression est définitive.",
+    "systemHelp": "Rôle système : ses droits ne se modifient pas."
   },
   "audit": {
     "title": "Journal d'audit",
@@ -699,5 +723,98 @@
     "addCategory": "Ajouter une catégorie",
     "addBrand": "Ajouter une marque",
     "addUnit": "Ajouter une unité"
+  },
+  "permissions": {
+    "module": {
+      "accounts": "Comptes",
+      "admin": "Administration",
+      "billing": "Abonnements",
+      "catalog": "Catalogue",
+      "delivery": "Livraison",
+      "disputes": "Litiges",
+      "finance": "Argent",
+      "kyc": "Vérification d'identité",
+      "marketing": "Marketing",
+      "orders": "Commandes",
+      "support": "Support"
+    },
+    "user": {
+      "suspend": "Suspendre ou réactiver un compte",
+      "view": "Consulter les comptes"
+    },
+    "audit": {
+      "view": "Consulter le journal d'audit"
+    },
+    "role": {
+      "manage": "Créer et modifier les rôles"
+    },
+    "setting": {
+      "manage": "Modifier les paramètres de la plateforme"
+    },
+    "staff": {
+      "manage": "Gérer les membres de l'équipe"
+    },
+    "plan": {
+      "manage": "Gérer les formules d'abonnement"
+    },
+    "catalog": {
+      "moderate": "Modérer les boutiques et les produits"
+    },
+    "courier": {
+      "manage": "Valider, suspendre et affecter les livreurs"
+    },
+    "partner": {
+      "manage": "Gérer les partenaires, zones et tarifs de livraison"
+    },
+    "shipment": {
+      "manage": "Suivre et corriger les expéditions"
+    },
+    "claim": {
+      "decide": "Trancher une réclamation"
+    },
+    "sanction": {
+      "apply": "Appliquer ou lever une sanction"
+    },
+    "ledger": {
+      "adjust": "Passer une écriture d'ajustement",
+      "view": "Consulter le grand livre"
+    },
+    "payout": {
+      "run": "Lancer ou valider les versements"
+    },
+    "refund": {
+      "approve": "Approuver un remboursement",
+      "approve_large": "Approuver un gros remboursement"
+    },
+    "wallet": {
+      "freeze": "Geler ou dégeler un portefeuille"
+    },
+    "document": {
+      "view_sensitive": "Voir une pièce d'identité déchiffrée"
+    },
+    "kyc": {
+      "review": "Examiner et décider les dossiers d'identité"
+    },
+    "campaign": {
+      "manage": "Gérer les codes promo et les campagnes"
+    },
+    "order": {
+      "view": "Consulter les commandes"
+    },
+    "support": {
+      "reply": "Répondre aux tickets"
+    }
+  },
+  "preferences": {
+    "title": "Mes préférences",
+    "description": "Affichage du back-office sur cet appareil.",
+    "mode": "Apparence",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système",
+    "sidebar": "Menu latéral",
+    "sidebarHelp": "État du menu sur ordinateur. Ctrl + B l'ouvre ou le ferme à tout moment.",
+    "expanded": "Ouvert",
+    "collapsed": "Réduit"
   }
 }

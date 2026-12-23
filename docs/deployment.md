@@ -44,3 +44,15 @@ docker run -d -p 3000:3000 \
   --name shadcn-dashboard \
   shadcn-dashboard
 ```
+
+## Two-factor authentication (required for staff)
+
+vytrix-api refuses staff who signed in without a second factor (`STAFF_REQUIRE_2FA`, on by default in production). At their first sign-in, the login page shows a QR code to link an authenticator app, then asks for a new code.
+
+Before the first sign-in, once per Firebase project:
+
+1. Upgrade the project to Firebase Authentication with Identity Platform.
+2. Turn on TOTP multi-factor authentication. The Firebase console has no switch for it: use the Admin SDK (`projectConfigManager().updateProjectConfig`) as described in https://firebase.google.com/docs/auth/web/totp-mfa.
+3. Add the domain of the back office to the authorized domains, and make sure e-mail/password sign-in is on.
+
+Staff need a verified e-mail address. If it is not verified, the login page sends them the link.

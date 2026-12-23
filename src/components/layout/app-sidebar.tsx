@@ -244,6 +244,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
 
 function NavUser() {
   const router = useRouter();
+  const tn = useNavTitle();
   const { isMobile, state } = useSidebar();
   const railMenu = state === 'collapsed' && !isMobile;
 
@@ -260,7 +261,7 @@ function NavUser() {
             }
           >
             <Icons.account />
-            <span className='truncate'>Account</span>
+            <span className='truncate'>{tn('Account')}</span>
             <Icons.chevronsUpDown className='text-muted-foreground ml-auto size-4' />
           </DropdownMenuTrigger>
           {/* Desktop: opens to the right, bottom edge aligned with the content panel
@@ -274,14 +275,10 @@ function NavUser() {
             alignOffset={isMobile ? 0 : -8}
           >
             <DropdownMenuGroup>
-              <DropdownMenuLabel>Account</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => router.push('/dashboard/notifications')}>
-                <Icons.notification />
-                Notifications
-              </DropdownMenuItem>
+              <DropdownMenuLabel>{tn('Account')}</DropdownMenuLabel>
               <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>
                 <Icons.settings />
-                Settings
+                {tn('My settings')}
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>

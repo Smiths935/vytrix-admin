@@ -8,7 +8,6 @@
     "Product": "Products",
     "Users": "Users",
     "Account": "Account",
-    "Notifications": "Notifications",
     "Settings": "Settings",
     "Login": "Sign in",
     "Overview": "Overview",
@@ -54,12 +53,22 @@
     "mfaCode": "Code",
     "verify": "Verify",
     "enrollTitle": "Enable two-factor authentication",
-    "enrollHelp": "Scan this QR code with your authenticator app, then enter the code.",
+    "enrollHelp": "Scan this QR code with an authenticator app (Google Authenticator, Microsoft Authenticator…), then enter the code it shows.",
     "signOut": "Sign out",
     "notStaff": "Access reserved to the Vytrix team.",
     "invalidCredentials": "Wrong email or password.",
     "invalidCode": "Invalid or expired code.",
-    "genericError": "Something went wrong. Please try again."
+    "genericError": "Something went wrong. Please try again.",
+    "enrollQr": "Two-factor authentication QR code",
+    "enrollManual": "Can't scan it? Enter this key in the app:",
+    "enrollConfirm": "Turn on",
+    "enrollFailed": "Setup failed. Reload the page and try again.",
+    "enrolledHelp": "Two-factor authentication is on. Wait for the next code in your app, then enter it to sign in.",
+    "verifyEmail": "Your e-mail address is not verified yet. We have just sent you a link: open it, then sign in again.",
+    "verifyEmailFailed": "Your e-mail address is not verified and the link could not be sent. Try again later.",
+    "totpDisabled": "Two-factor authentication is not turned on in the Firebase project yet. Tell an administrator.",
+    "tooManyRequests": "Too many attempts. Wait a few minutes.",
+    "sessionExpired": "The sign-in has expired. Enter your password again."
   },
   "table": {
     "loading": "Loading…",
@@ -107,17 +116,32 @@
     "status": "Status",
     "active": "Active",
     "inactive": "Inactive",
-    "roleName": "Name",
+    "add": "Add a member",
+    "changeRole": "Change role",
+    "reactivate": "Reactivate",
+    "deactivate": "Remove from team",
+    "assignHelp": "The person must already have a Vytrix account. They will set up two-factor authentication at their first sign-in.",
+    "deactivateHelp": "This person loses access to the back office right away. Their Vytrix account is not affected.",
+    "you": "You",
+    "unknownAccount": "No Vytrix account uses this e-mail."
+  },
+  "roles": {
+    "title": "Roles and permissions",
+    "description": "Each staff member has exactly one role.",
+    "name": "Name",
     "permissions": "Permissions",
     "members": "Members",
     "type": "Type",
     "system": "System",
     "custom": "Custom",
-    "roleDescription": "Description"
-  },
-  "roles": {
-    "title": "Roles and permissions",
-    "description": "Each staff member has exactly one role."
+    "roleDescription": "Description",
+    "create": "Create a role",
+    "edit": "Edit rights",
+    "delete": "Delete",
+    "view": "View rights",
+    "editHelp": "{count, plural, =0 {No member has this role.} one {The change applies to # member right away.} other {The change applies to # members right away.}}",
+    "deleteHelp": "No member has this role. Deletion is permanent.",
+    "systemHelp": "System role: its rights cannot be changed."
   },
   "audit": {
     "title": "Audit log",
@@ -699,5 +723,98 @@
     "addCategory": "Add a category",
     "addBrand": "Add a brand",
     "addUnit": "Add a unit"
+  },
+  "permissions": {
+    "module": {
+      "accounts": "Accounts",
+      "admin": "Administration",
+      "billing": "Plans",
+      "catalog": "Catalog",
+      "delivery": "Delivery",
+      "disputes": "Disputes",
+      "finance": "Money",
+      "kyc": "Identity verification",
+      "marketing": "Marketing",
+      "orders": "Orders",
+      "support": "Support"
+    },
+    "user": {
+      "suspend": "Suspend or restore an account",
+      "view": "View accounts"
+    },
+    "audit": {
+      "view": "View the audit log"
+    },
+    "role": {
+      "manage": "Create and edit roles"
+    },
+    "setting": {
+      "manage": "Edit platform settings"
+    },
+    "staff": {
+      "manage": "Manage team members"
+    },
+    "plan": {
+      "manage": "Manage subscription plans"
+    },
+    "catalog": {
+      "moderate": "Moderate shops and products"
+    },
+    "courier": {
+      "manage": "Approve, suspend and assign couriers"
+    },
+    "partner": {
+      "manage": "Manage delivery partners, zones and rates"
+    },
+    "shipment": {
+      "manage": "Track and correct shipments"
+    },
+    "claim": {
+      "decide": "Decide a claim"
+    },
+    "sanction": {
+      "apply": "Apply or lift a sanction"
+    },
+    "ledger": {
+      "adjust": "Post an adjustment entry",
+      "view": "View the ledger"
+    },
+    "payout": {
+      "run": "Run or approve payouts"
+    },
+    "refund": {
+      "approve": "Approve a refund",
+      "approve_large": "Approve a large refund"
+    },
+    "wallet": {
+      "freeze": "Freeze or unfreeze a wallet"
+    },
+    "document": {
+      "view_sensitive": "View a decrypted identity document"
+    },
+    "kyc": {
+      "review": "Review and decide identity files"
+    },
+    "campaign": {
+      "manage": "Manage promo codes and campaigns"
+    },
+    "order": {
+      "view": "View orders"
+    },
+    "support": {
+      "reply": "Reply to tickets"
+    }
+  },
+  "preferences": {
+    "title": "My preferences",
+    "description": "How the back office looks on this device.",
+    "mode": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "sidebar": "Sidebar",
+    "sidebarHelp": "How the menu shows on a computer. Ctrl + B toggles it any time.",
+    "expanded": "Expanded",
+    "collapsed": "Collapsed"
   }
 }

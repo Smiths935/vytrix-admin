@@ -243,12 +243,6 @@ export const navGroups: NavGroup[] = [
         isActive: true,
         items: [
           {
-            title: 'Notifications',
-            url: '/dashboard/notifications',
-            icon: 'notification',
-            shortcut: ['n', 'n']
-          },
-          {
             title: 'My settings',
             url: '/dashboard/settings',
             icon: 'settings',
