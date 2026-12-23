@@ -48,6 +48,7 @@ const railPadding = 'group-data-[collapsible=icon]:px-1';
 
 export default function AppSidebar() {
   const pathname = usePathname();
+  const tn = useNavTitle();
   const filteredGroups = useFilteredNavGroups(navGroups);
   const activeUrl = getActiveUrl(pathname, filteredGroups);
 
@@ -61,7 +62,7 @@ export default function AppSidebar() {
               // The rail hides labels by pulling them up over the previous group's last item
               // (-mt-8 + opacity-0); without pointer-events-none they swallow its clicks
               <SidebarGroupLabel className='group-data-[collapsible=icon]:pointer-events-none'>
-                {group.label}
+                {tn(group.label)}
               </SidebarGroupLabel>
             )}
             <SidebarMenu className='gap-0.5'>

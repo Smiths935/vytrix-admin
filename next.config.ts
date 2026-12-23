@@ -6,6 +6,8 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 // Define the base Next.js configuration
 const baseConfig: NextConfig = {
+  // API routes end with a slash (Django): no 308 round trip on each call
+  skipTrailingSlashRedirect: true,
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   images: {
     remotePatterns: [

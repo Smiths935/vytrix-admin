@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { ResourceTable, type Column } from '@/components/data/resource-table';
 import { api } from '@/lib/api/client';
-import { unwrapPage } from '@/lib/api/page';
+import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
 
 type Member = components['schemas']['StaffMember'];
@@ -36,10 +36,8 @@ export function StaffTable() {
       queryKey={['admin', 'staff']}
       rowKey={(m) => m.user}
       columns={columns}
-      fetchPage={async (page, page_size) =>
-        unwrapPage(
-          await api.GET('/api/v1/admin/staff/', { params: { query: { page, page_size } } })
-        )
+      fetchPage={async (query) =>
+        unwrap(await api.GET('/api/v1/admin/staff/', { params: { query } }))
       }
     />
   );
@@ -62,10 +60,8 @@ export function RolesTable() {
       queryKey={['admin', 'roles']}
       rowKey={(r) => r.id}
       columns={columns}
-      fetchPage={async (page, page_size) =>
-        unwrapPage(
-          await api.GET('/api/v1/admin/roles/', { params: { query: { page, page_size } } })
-        )
+      fetchPage={async (query) =>
+        unwrap(await api.GET('/api/v1/admin/roles/', { params: { query } }))
       }
     />
   );

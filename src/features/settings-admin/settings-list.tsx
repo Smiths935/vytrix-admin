@@ -1,11 +1,13 @@
 'use client';
 import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useStaffAction } from '@/components/data/action-dialog';
 import { Input } from '@/components/ui/input';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import {
   Table,
   TableBody,
@@ -15,31 +17,41 @@ import {
   TableRow
 } from '@/components/ui/table';
 import { api } from '@/lib/api/client';
+import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
 
 type Setting = components['schemas']['Setting'];
-const show = (v: unknown) => (typeof v === 'string' ? v : JSON.stringify(v));
-
+/** Text sent back to the API as the setting's own type; throws when it does not fit. */
 function parse(raw: string, type: string): unknown {
-  if (type === 'int') return Number.parseInt(raw, 10);
-  if (type === 'bool') return raw === 'true';
-  if (type === 'string') return raw;
-  return JSON.parse(raw);
+  const text = raw.trim();
+  const int = (value: string) => {
+    if (!/^\d+$/.test(value.trim())) throw new Error('not an integer');
+    return Number(value);
+  };
+  if (type === 'bool') return text === 'true';
+  // Empty = rule disabled; the API refuses it on settings that must have a value.
+  if (text === '') return null;
+  if (type === 'int') return int(text);
+  if (type === 'int_list') return text.split(',').map(int);
+  return text.replace(',', '.');
+}
+
+function toDraft(value: unknown) {
+  if (value === null || value === undefined) return '';
+  return Array.isArray(value) ? value.join(', ') : String(value);
 }
 
 /** Admin-adjustable settings (withdrawal rules, delays, commissions...): never static (D-026). */
 export function SettingsList() {
   const t = useTranslations('settings');
-  const qc = useQueryClient();
+  const { run, busy } = useStaffAction([['admin', 'settings']]);
+  const show = (v: unknown) =>
+    typeof v === 'boolean' ? (v ? t('yes') : t('no')) : toDraft(v) || t('unset');
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const { data, isLoading } = useQuery({
     queryKey: ['admin', 'settings'],
-    queryFn: async () => {
-      const { data, error } = await api.GET('/api/v1/admin/settings/');
-      if (error || !data) throw new Error('settings');
-      return data;
-    }
+    queryFn: async () => unwrap(await api.GET('/api/v1/admin/settings/'))
   });
 
   async function save(s: Setting) {
@@ -50,16 +62,15 @@ export function SettingsList() {
       toast.error(t('invalid'));
       return;
     }
-    const { error } = await api.PUT('/api/v1/admin/settings/{key}/', {
-      params: { path: { key: s.key } },
-      body: { value }
-    });
-    if (error) toast.error(t('saveError'));
-    else {
-      toast.success(t('saved'));
-      setEditing(null);
-      await qc.invalidateQueries({ queryKey: ['admin', 'settings'] });
-    }
+    const saved = await run(async () =>
+      unwrap(
+        await api.PUT('/api/v1/admin/settings/{key}/', {
+          params: { path: { key: s.key } },
+          body: { value }
+        })
+      )
+    );
+    if (saved) setEditing(null);
   }
 
   return (
@@ -68,7 +79,7 @@ export function SettingsList() {
         <TableHeader>
           <TableRow>
             <TableHead>{t('key')}</TableHead>
-            <TableHead>{t('description')}</TableHead>
+            <TableHead>{t('label')}</TableHead>
             <TableHead>{t('value')}</TableHead>
             <TableHead />
           </TableRow>
@@ -85,7 +96,23 @@ export function SettingsList() {
               <TableCell>{s.description}</TableCell>
               <TableCell>
                 {editing === s.key ? (
-                  <Input value={draft} onChange={(e) => setDraft(e.target.value)} />
+                  s.type === 'bool' ? (
+                    <NativeSelect
+                      aria-label={s.description}
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                    >
+                      <NativeSelectOption value='true'>{t('yes')}</NativeSelectOption>
+                      <NativeSelectOption value='false'>{t('no')}</NativeSelectOption>
+                    </NativeSelect>
+                  ) : (
+                    <Input
+                      aria-label={s.description}
+                      placeholder={s.default === null ? t('unsetHelp') : undefined}
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                    />
+                  )
                 ) : (
                   <span className='flex items-center gap-2'>
                     {show(s.value)}
@@ -96,7 +123,7 @@ export function SettingsList() {
               <TableCell className='text-right'>
                 {editing === s.key ? (
                   <span className='flex justify-end gap-2'>
-                    <Button size='sm' onClick={() => save(s)}>
+                    <Button size='sm' disabled={busy} onClick={() => save(s)}>
                       {t('save')}
                     </Button>
                     <Button size='sm' variant='ghost' onClick={() => setEditing(null)}>
@@ -109,7 +136,7 @@ export function SettingsList() {
                     variant='outline'
                     onClick={() => {
                       setEditing(s.key);
-                      setDraft(show(s.value));
+                      setDraft(toDraft(s.value));
                     }}
                   >
                     {t('edit')}

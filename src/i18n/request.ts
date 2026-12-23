@@ -8,6 +8,7 @@ export default getRequestConfig(async () => {
   const locale = isLocale(value) ? value : DEFAULT_LOCALE;
   return {
     locale,
+    timeZone: 'Africa/Douala',
     messages: (await import(`../../messages/${locale}.json`)).default
   };
 });

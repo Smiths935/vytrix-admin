@@ -17,12 +17,18 @@
     "Platform settings": "Platform settings",
     "Audit log": "Audit log",
     "System": "System",
-    "My settings": "My settings"
+    "My settings": "My settings",
+    "Trust": "Trust",
+    "KYC": "Identity checks",
+    "Shops": "Shops",
+    "Couriers": "Couriers",
+    "Sanctions": "Sanctions and appeals"
   },
   "common": {
     "language": "Language",
     "french": "Français",
-    "english": "English"
+    "english": "English",
+    "search": "Search"
   },
   "auth": {
     "title": "Back-office sign in",
@@ -48,7 +54,9 @@
     "total": "{count} result(s)",
     "page": "page {page}/{pages}",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "all": "all",
+    "forbidden": "Your role does not give access to this data."
   },
   "users": {
     "title": "Users",
@@ -57,13 +65,22 @@
     "name": "Name",
     "phone": "Phone",
     "status": "Status",
+    "seller": "Seller area",
+    "sellerInfo": "tier {tier}, {strikes} sanction(s)",
     "created": "Created",
     "actions": "Actions",
-    "suspend": "Suspend",
-    "reactivate": "Reactivate",
-    "reasonPrompt": "Reason (required):",
-    "actionError": "Action refused or failed.",
-    "actionDone": "Status updated."
+    "search": "Search email, name, phone",
+    "suspend": "Suspend account",
+    "suspendTitle": "Suspend this account?",
+    "suspendHelp": "The person loses access immediately.",
+    "reactivate": "Reactivate account",
+    "reactivateTitle": "Reactivate this account?",
+    "reactivateHelp": "The person gets access back.",
+    "suspendSeller": "Suspend selling",
+    "activateSeller": "Activate selling",
+    "sellerHelp": "Only the seller area is affected, not the account.",
+    "sanction": "Sanction",
+    "sanctionHelp": "First sanction: warning. Repeat: selling is suspended automatically."
   },
   "staff": {
     "title": "Team",
@@ -108,6 +125,132 @@
     "cancel": "Cancel",
     "invalid": "Invalid value.",
     "saveError": "Save refused.",
-    "saved": "Setting saved."
+    "saved": "Setting saved.",
+    "yes": "Yes",
+    "no": "No",
+    "unset": "Disabled",
+    "unsetHelp": "Leave empty to disable",
+    "label": "Setting"
+  },
+  "action": {
+    "reason": "Reason (required)",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "done": "Action saved.",
+    "error": "Action failed. Try again."
+  },
+  "status": {
+    "active": "Active",
+    "suspended": "Suspended",
+    "deleted": "Deleted",
+    "pending": "Pending",
+    "submitted": "To review",
+    "under_review": "Under review",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "resubmission_required": "To complete",
+    "hidden": "Hidden",
+    "open": "To handle",
+    "accepted": "Accepted",
+    "contested": "Contested",
+    "revoked": "Lifted",
+    "expired": "Expired"
+  },
+  "kyc": {
+    "title": "Identity checks",
+    "description": "Seller and courier files, oldest first.",
+    "date": "Received",
+    "email": "Email",
+    "subject": "Request",
+    "tierHeader": "Tier",
+    "tier": "Requested tier: {tier}",
+    "documentsHeader": "Documents",
+    "status": "Status",
+    "actions": "Actions",
+    "review": "Open file",
+    "reviewTitle": "File of {email}",
+    "traced": "Every document opening is written to the audit log.",
+    "noDocumentAccess": "Your role cannot open identity documents.",
+    "open": "Show",
+    "openError": "Could not open this document.",
+    "unsupported": "This format cannot be displayed.",
+    "reason": "Reason (required to reject or ask again)",
+    "approve": "Approve",
+    "reject": "Reject",
+    "askAgain": "Ask for more",
+    "subjects": {
+      "seller": "Seller",
+      "courier": "Courier"
+    },
+    "documents": {
+      "id_front": "ID (front)",
+      "id_back": "ID (back)",
+      "selfie": "Selfie",
+      "imei_photo": "IMEI photo",
+      "rccm": "Trade register (RCCM)",
+      "niu": "Taxpayer number (NIU)"
+    }
+  },
+  "shops": {
+    "title": "Shops",
+    "description": "Shop moderation.",
+    "name": "Name",
+    "city": "City",
+    "phone": "Phone",
+    "rating": "Rating",
+    "status": "Status",
+    "actions": "Actions",
+    "search": "Search a shop",
+    "suspend": "Suspend shop",
+    "restore": "Restore shop"
+  },
+  "couriers": {
+    "title": "Couriers",
+    "description": "Applications, activation and suspension.",
+    "email": "Email",
+    "phone": "Phone",
+    "role": "Role",
+    "city": "City",
+    "partner": "Partner team",
+    "choosePartner": "Choose a team",
+    "status": "Status",
+    "actions": "Actions",
+    "activate": "Activate courier",
+    "activateHelp": "Their courier identity file must already be approved.",
+    "suspend": "Suspend courier",
+    "roles": {
+      "local_rider": "City rider",
+      "intercity_driver": "Intercity driver"
+    }
+  },
+  "sanctions": {
+    "title": "Sanctions and appeals",
+    "description": "Appeals to decide and seller sanction history.",
+    "appealsTitle": "Seller appeals",
+    "sanctionsTitle": "Sanctions",
+    "date": "Date",
+    "sanctionRef": "Sanction",
+    "body": "Seller's message",
+    "status": "Status",
+    "actions": "Actions",
+    "type": "Type",
+    "cause": "Cause",
+    "accept": "Accept",
+    "reject": "Reject",
+    "acceptTitle": "Accept this appeal?",
+    "rejectTitle": "Reject this appeal?",
+    "acceptHelp": "The sanction is lifted and the seller is reactivated if no other suspension remains.",
+    "rejectHelp": "The sanction stays in force.",
+    "types": {
+      "warning": "Warning",
+      "restriction": "Restriction",
+      "suspension": "Suspension"
+    },
+    "causes": {
+      "stock_out": "Out of stock after payment",
+      "missed_deadline": "Missed shipping deadline",
+      "claim_lost": "Lost claim",
+      "fraud": "Fraud"
+    }
   }
 }

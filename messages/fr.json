@@ -17,12 +17,18 @@
     "Platform settings": "Paramètres plateforme",
     "Audit log": "Journal d'audit",
     "System": "Système",
-    "My settings": "Mes préférences"
+    "My settings": "Mes préférences",
+    "Trust": "Confiance",
+    "KYC": "Vérification d'identité",
+    "Shops": "Boutiques",
+    "Couriers": "Livreurs",
+    "Sanctions": "Sanctions et recours"
   },
   "common": {
     "language": "Langue",
     "french": "Français",
-    "english": "English"
+    "english": "English",
+    "search": "Rechercher"
   },
   "auth": {
     "title": "Connexion au back-office",
@@ -48,7 +54,9 @@
     "total": "{count} résultat(s)",
     "page": "page {page}/{pages}",
     "previous": "Précédent",
-    "next": "Suivant"
+    "next": "Suivant",
+    "all": "tous",
+    "forbidden": "Votre rôle ne donne pas accès à ces données."
   },
   "users": {
     "title": "Utilisateurs",
@@ -57,13 +65,22 @@
     "name": "Nom",
     "phone": "Téléphone",
     "status": "Statut",
+    "seller": "Espace vendeur",
+    "sellerInfo": "palier {tier}, {strikes} sanction(s)",
     "created": "Création",
     "actions": "Actions",
-    "suspend": "Suspendre",
-    "reactivate": "Réactiver",
-    "reasonPrompt": "Motif (obligatoire) :",
-    "actionError": "Action refusée ou impossible.",
-    "actionDone": "Statut mis à jour."
+    "search": "Chercher un e-mail, un nom, un téléphone",
+    "suspend": "Suspendre le compte",
+    "suspendTitle": "Suspendre ce compte ?",
+    "suspendHelp": "La personne perd l'accès immédiatement.",
+    "reactivate": "Réactiver le compte",
+    "reactivateTitle": "Réactiver ce compte ?",
+    "reactivateHelp": "La personne retrouve son accès.",
+    "suspendSeller": "Suspendre la vente",
+    "activateSeller": "Activer la vente",
+    "sellerHelp": "Seul l'espace vendeur est concerné, pas le compte.",
+    "sanction": "Sanctionner",
+    "sanctionHelp": "Première sanction : avertissement. Récidive : suspension automatique de la vente."
   },
   "staff": {
     "title": "Équipe",
@@ -108,6 +125,132 @@
     "cancel": "Annuler",
     "invalid": "Valeur invalide.",
     "saveError": "Enregistrement refusé.",
-    "saved": "Paramètre enregistré."
+    "saved": "Paramètre enregistré.",
+    "yes": "Oui",
+    "no": "Non",
+    "unset": "Désactivé",
+    "unsetHelp": "Laisser vide pour désactiver",
+    "label": "Réglage"
+  },
+  "action": {
+    "reason": "Motif (obligatoire)",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "done": "Action enregistrée.",
+    "error": "Action impossible. Réessayez."
+  },
+  "status": {
+    "active": "Actif",
+    "suspended": "Suspendu",
+    "deleted": "Supprimé",
+    "pending": "En attente",
+    "submitted": "À examiner",
+    "under_review": "En examen",
+    "approved": "Approuvé",
+    "rejected": "Refusé",
+    "resubmission_required": "À compléter",
+    "hidden": "Masquée",
+    "open": "À traiter",
+    "accepted": "Accepté",
+    "contested": "Contestée",
+    "revoked": "Levée",
+    "expired": "Expirée"
+  },
+  "kyc": {
+    "title": "Vérification d'identité",
+    "description": "Dossiers vendeurs et livreurs, les plus anciens d'abord.",
+    "date": "Reçu le",
+    "email": "E-mail",
+    "subject": "Demande",
+    "tierHeader": "Palier",
+    "tier": "Palier demandé : {tier}",
+    "documentsHeader": "Pièces",
+    "status": "Statut",
+    "actions": "Actions",
+    "review": "Ouvrir le dossier",
+    "reviewTitle": "Dossier de {email}",
+    "traced": "Chaque ouverture de pièce est inscrite au journal d'audit.",
+    "noDocumentAccess": "Votre rôle ne permet pas d'ouvrir les pièces d'identité.",
+    "open": "Afficher",
+    "openError": "Impossible d'ouvrir cette pièce.",
+    "unsupported": "Format non affichable.",
+    "reason": "Motif (obligatoire pour refuser ou redemander)",
+    "approve": "Approuver",
+    "reject": "Refuser",
+    "askAgain": "Demander des compléments",
+    "subjects": {
+      "seller": "Vendeur",
+      "courier": "Livreur"
+    },
+    "documents": {
+      "id_front": "Pièce d'identité (recto)",
+      "id_back": "Pièce d'identité (verso)",
+      "selfie": "Selfie",
+      "imei_photo": "Photo de l'IMEI",
+      "rccm": "Registre du commerce (RCCM)",
+      "niu": "Numéro de contribuable (NIU)"
+    }
+  },
+  "shops": {
+    "title": "Boutiques",
+    "description": "Modération des boutiques.",
+    "name": "Nom",
+    "city": "Ville",
+    "phone": "Téléphone",
+    "rating": "Note",
+    "status": "Statut",
+    "actions": "Actions",
+    "search": "Chercher une boutique",
+    "suspend": "Suspendre la boutique",
+    "restore": "Rétablir la boutique"
+  },
+  "couriers": {
+    "title": "Livreurs",
+    "description": "Candidatures, activation et suspension.",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "role": "Rôle",
+    "city": "Ville",
+    "partner": "Équipe partenaire",
+    "choosePartner": "Choisir une équipe",
+    "status": "Statut",
+    "actions": "Actions",
+    "activate": "Activer le livreur",
+    "activateHelp": "Son dossier d'identité livreur doit déjà être approuvé.",
+    "suspend": "Suspendre le livreur",
+    "roles": {
+      "local_rider": "Livreur en ville",
+      "intercity_driver": "Chauffeur interurbain"
+    }
+  },
+  "sanctions": {
+    "title": "Sanctions et recours",
+    "description": "Recours à trancher et historique des sanctions vendeurs.",
+    "appealsTitle": "Recours des vendeurs",
+    "sanctionsTitle": "Sanctions",
+    "date": "Date",
+    "sanctionRef": "Sanction",
+    "body": "Message du vendeur",
+    "status": "Statut",
+    "actions": "Actions",
+    "type": "Type",
+    "cause": "Cause",
+    "accept": "Accepter",
+    "reject": "Rejeter",
+    "acceptTitle": "Accepter ce recours ?",
+    "rejectTitle": "Rejeter ce recours ?",
+    "acceptHelp": "La sanction est levée et le vendeur est réactivé s'il n'a pas d'autre suspension.",
+    "rejectHelp": "La sanction reste en vigueur.",
+    "types": {
+      "warning": "Avertissement",
+      "restriction": "Restriction",
+      "suspension": "Suspension"
+    },
+    "causes": {
+      "stock_out": "Rupture après paiement",
+      "missed_deadline": "Délai d'expédition dépassé",
+      "claim_lost": "Réclamation perdue",
+      "fraud": "Fraude"
+    }
   }
 }

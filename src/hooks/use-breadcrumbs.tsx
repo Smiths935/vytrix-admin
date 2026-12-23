@@ -1,46 +1,24 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useMemo } from 'react';
+import { navGroups } from '@/config/nav-config';
+import { useNavTitle } from './use-nav-title';
 
-type BreadcrumbItem = {
-  title: string;
-  link: string;
-};
+const TITLES = new Map(
+  navGroups
+    .flatMap((group) => group.items)
+    .flatMap((item) => [item, ...(item.items ?? [])])
+    .map((item) => [item.url, item.title])
+);
 
-// This allows to add custom title as well
-const routeMapping: Record<string, BreadcrumbItem[]> = {
-  '/dashboard': [{ title: 'Dashboard', link: '/dashboard' }],
-  '/dashboard/employee': [
-    { title: 'Dashboard', link: '/dashboard' },
-    { title: 'Employee', link: '/dashboard/employee' }
-  ],
-  '/dashboard/product': [
-    { title: 'Dashboard', link: '/dashboard' },
-    { title: 'Product', link: '/dashboard/product' }
-  ]
-  // Add more custom mappings as needed
-};
-
+/** Breadcrumbs from the path, named like the matching menu entry when there is one. */
 export function useBreadcrumbs() {
   const pathname = usePathname();
-
-  const breadcrumbs = useMemo(() => {
-    // Check if we have a custom mapping for this exact path
-    if (routeMapping[pathname]) {
-      return routeMapping[pathname];
-    }
-
-    // If no exact match, fall back to generating breadcrumbs from the path
-    const segments = pathname.split('/').filter(Boolean);
-    return segments.map((segment, index) => {
-      const path = `/${segments.slice(0, index + 1).join('/')}`;
-      return {
-        title: segment.charAt(0).toUpperCase() + segment.slice(1),
-        link: path
-      };
-    });
-  }, [pathname]);
-
-  return breadcrumbs;
+  const tn = useNavTitle();
+  const segments = pathname.split('/').filter(Boolean);
+  return segments.map((segment, index) => {
+    const link = `/${segments.slice(0, index + 1).join('/')}`;
+    const fallback = segment.charAt(0).toUpperCase() + segment.slice(1);
+    return { title: tn(TITLES.get(link) ?? fallback), link };
+  });
 }

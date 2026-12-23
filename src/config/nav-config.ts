@@ -57,12 +57,49 @@ export const navGroups: NavGroup[] = [
     ]
   },
   {
+    label: 'Trust',
+    items: [
+      {
+        title: 'KYC',
+        url: '/dashboard/kyc',
+        icon: 'badgeCheck',
+        isActive: false,
+        access: { permission: 'kyc.review' },
+        items: []
+      },
+      {
+        title: 'Shops',
+        url: '/dashboard/shops',
+        icon: 'product',
+        isActive: false,
+        access: { permission: 'catalog.moderate' },
+        items: []
+      },
+      {
+        title: 'Couriers',
+        url: '/dashboard/couriers',
+        icon: 'send',
+        isActive: false,
+        access: { permission: 'courier.manage' },
+        items: []
+      },
+      {
+        title: 'Sanctions',
+        url: '/dashboard/sanctions',
+        icon: 'warning',
+        isActive: false,
+        access: { permission: 'sanction.apply' },
+        items: []
+      }
+    ]
+  },
+  {
     label: 'System',
     items: [
       {
         title: 'Team',
         url: '/dashboard/staff',
-        icon: 'teams',
+        icon: 'employee',
         isActive: false,
         access: { permission: 'staff.manage' },
         items: []
@@ -70,7 +107,7 @@ export const navGroups: NavGroup[] = [
       {
         title: 'Roles',
         url: '/dashboard/roles',
-        icon: 'settings',
+        icon: 'lock',
         isActive: false,
         access: { permission: 'role.manage' },
         items: []
@@ -86,7 +123,7 @@ export const navGroups: NavGroup[] = [
       {
         title: 'Audit log',
         url: '/dashboard/audit',
-        icon: 'notification',
+        icon: 'page',
         isActive: false,
         access: { permission: 'audit.view' },
         items: []
