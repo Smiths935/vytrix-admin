@@ -1,78 +1,30 @@
 'use client';
-import type { ReactNode } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useStaffAction } from '@/components/data/action-dialog';
 import { RecordDialog, type RecordField } from '@/components/data/record-dialog';
 import { ResourceTable, type Column } from '@/components/data/resource-table';
+import { Section } from '@/components/data/section';
 import { StatusBadge } from '@/components/data/status-badge';
 import { Switch } from '@/components/ui/switch';
 import { useMoney } from '@/hooks/use-money';
 import { api } from '@/lib/api/client';
-import { unwrap, type ListQuery } from '@/lib/api/page';
+import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
+import { PickupPoints } from './pickup-points';
+import {
+  fetchCities,
+  fetchPartners,
+  fetchZones,
+  KEYS,
+  toOptions,
+  useReferences,
+  type References
+} from './references';
 
 type S = components['schemas'];
 
-const KEYS = {
-  cities: ['admin', 'cities'],
-  partners: ['admin', 'partners'],
-  zones: ['admin', 'zones'],
-  rates: ['admin', 'shipping-rates']
-} as const;
 const PARTNER_TYPES = ['rider_team', 'intercity', 'formal_courier'] as const;
-/** Reference lists are short; one page is enough to fill the selects. */
-const ALL: ListQuery = { page: 1, page_size: 100 };
-
-const fetchCities = async (query: ListQuery) =>
-  unwrap(await api.GET('/api/v1/admin/cities/', { params: { query: query as never } }));
-const fetchPartners = async (query: ListQuery) =>
-  unwrap(await api.GET('/api/v1/admin/partners/', { params: { query: query as never } }));
-const fetchZones = async (query: ListQuery) =>
-  unwrap(await api.GET('/api/v1/admin/zones/', { params: { query: query as never } }));
-
-function useReferences() {
-  const cities = useQuery({ queryKey: [...KEYS.cities, 'all'], queryFn: () => fetchCities(ALL) });
-  const partners = useQuery({
-    queryKey: [...KEYS.partners, 'all'],
-    queryFn: () => fetchPartners(ALL)
-  });
-  const zones = useQuery({ queryKey: [...KEYS.zones, 'all'], queryFn: () => fetchZones(ALL) });
-  const city = new Map(cities.data?.results.map((c) => [c.id, c.name]));
-  const partner = new Map(partners.data?.results.map((p) => [p.id, p.name]));
-  const zone = new Map(
-    zones.data?.results.map((z) => {
-      const cityName = city.get(z.city) ?? '…';
-      return [z.id, z.name === cityName ? z.name : `${cityName} · ${z.name}`];
-    })
-  );
-  return { city, partner, zone };
-}
-
-const toOptions = (names: Map<string, string>) =>
-  [...names].map(([value, label]) => ({ value, label }));
-
-function Section({
-  title,
-  action,
-  children
-}: {
-  title: string;
-  action?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section className='grid gap-3'>
-      <div className='flex items-center justify-between gap-2'>
-        <h2 className='text-lg font-semibold'>{title}</h2>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function Rates({ refs }: { refs: ReturnType<typeof useReferences> }) {
+function Rates({ refs }: { refs: References }) {
   const t = useTranslations('network');
   const money = useMoney();
   const fields: RecordField[] = [
@@ -220,7 +172,7 @@ function Partners() {
   );
 }
 
-function Zones({ refs }: { refs: ReturnType<typeof useReferences> }) {
+function Zones({ refs }: { refs: References }) {
   const t = useTranslations('network');
   const fields: RecordField[] = [
     { name: 'city', label: t('city'), type: 'select', options: toOptions(refs.city) },
@@ -320,6 +272,7 @@ export function DeliveryNetworkScreen() {
     <div className='grid gap-8'>
       <Rates refs={refs} />
       <Partners />
+      <PickupPoints refs={refs} />
       <Zones refs={refs} />
       <Cities />
     </div>

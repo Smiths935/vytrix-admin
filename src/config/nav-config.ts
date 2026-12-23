@@ -92,6 +92,14 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
+        title: 'Inspections',
+        url: '/dashboard/inspections',
+        icon: 'search',
+        isActive: false,
+        access: { permission: 'shipment.manage' },
+        items: []
+      },
+      {
         title: 'DeliveryNetwork',
         url: '/dashboard/delivery-network',
         icon: 'product',
@@ -156,12 +164,49 @@ export const navGroups: NavGroup[] = [
         isActive: false,
         access: { permission: 'catalog.moderate' },
         items: []
+      },
+      {
+        title: 'SpecialSales',
+        url: '/dashboard/special-sales',
+        icon: 'teams',
+        isActive: false,
+        access: { permission: 'catalog.moderate' },
+        items: []
+      }
+    ]
+  },
+  {
+    label: 'Marketing',
+    items: [
+      {
+        title: 'PromoCodes',
+        url: '/dashboard/promo-codes',
+        icon: 'sparkles',
+        isActive: false,
+        access: { permission: 'campaign.manage' },
+        items: []
+      },
+      {
+        title: 'Campaigns',
+        url: '/dashboard/campaigns',
+        icon: 'notification',
+        isActive: false,
+        access: { permission: 'campaign.manage' },
+        items: []
       }
     ]
   },
   {
     label: 'Trust',
     items: [
+      {
+        title: 'Moderation',
+        url: '/dashboard/moderation',
+        icon: 'alertCircle',
+        isActive: false,
+        access: { permission: 'catalog.moderate' },
+        items: []
+      },
       {
         title: 'KYC',
         url: '/dashboard/kyc',

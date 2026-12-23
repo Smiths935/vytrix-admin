@@ -11,6 +11,7 @@ import { useCan } from '@/hooks/use-can';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
+import { PointsGiftButton } from './points-gift-button';
 
 type User = components['schemas']['User'];
 type Cause = components['schemas']['CauseEnum'];
@@ -139,6 +140,7 @@ export function UsersTable() {
         return (
           <div className='flex flex-wrap gap-2'>
             <WalletButton user={u.id} email={u.email} />
+            {can('refund.approve') && <PointsGiftButton user={u.id} email={u.email} />}
             {can('user.suspend') && <AccountAction user={u} />}
             {can('user.suspend') && seller && <SellerAction user={u} seller={seller} />}
             {can('sanction.apply') && seller && <SanctionAction user={u} />}

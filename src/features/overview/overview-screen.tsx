@@ -21,6 +21,9 @@ const TODO = [
   { key: 'claims', url: '/dashboard/claims', permission: 'claim.decide' },
   { key: 'returns', url: '/dashboard/claims', permission: 'claim.decide' },
   { key: 'shipments', url: '/dashboard/shipments', permission: 'shipment.manage' },
+  { key: 'inspections', url: '/dashboard/inspections', permission: 'shipment.manage' },
+  { key: 'reports', url: '/dashboard/moderation', permission: 'catalog.moderate' },
+  { key: 'review_reports', url: '/dashboard/moderation', permission: 'catalog.moderate' },
   { key: 'tickets', url: '/dashboard/tickets', permission: 'support.reply' },
   { key: 'withdrawals', url: '/dashboard/withdrawals', permission: 'payout.run' },
   { key: 'payouts_unknown', url: '/dashboard/withdrawals', permission: 'payout.run' }

@@ -5,15 +5,26 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import { fromDoualaInput, toDoualaInput } from '@/lib/douala-time';
+import { cn } from '@/lib/utils';
 
 export interface RecordField {
   name: string;
   label: string;
-  type: 'text' | 'integer' | 'switch' | 'select';
+  type: 'text' | 'textarea' | 'integer' | 'decimal' | 'datetime' | 'switch' | 'select';
+  /** Short help under the field. */
+  hint?: string;
+  maxLength?: number;
   options?: { value: string; label: string }[];
-  /** An optional integer or select left empty is sent as null. */
+  /** Left empty, sent as null (as an empty string for the text types). */
   optional?: boolean;
 }
+
+const INPUT_MODES: Partial<Record<RecordField['type'], 'numeric' | 'decimal'>> = {
+  integer: 'numeric',
+  decimal: 'decimal'
+};
 
 type Value = string | number | boolean | null;
 
@@ -21,9 +32,24 @@ function toForm(fields: RecordField[], initial: Record<string, unknown>) {
   return Object.fromEntries(
     fields.map((f) => {
       const value = initial[f.name];
-      return [f.name, f.type === 'switch' ? Boolean(value) : String(value ?? '')];
+      if (f.type === 'switch') return [f.name, Boolean(value)];
+      if (f.type === 'datetime') return [f.name, value ? toDoualaInput(String(value)) : ''];
+      return [f.name, String(value ?? '')];
     })
   ) as Record<string, string | boolean>;
+}
+
+function toValue({ type }: RecordField, value: string | boolean): Value {
+  if (typeof value === 'boolean' || type === 'text' || type === 'textarea') return value;
+  if (value === '') return null;
+  if (type === 'integer') return Number(value);
+  return type === 'datetime' ? fromDoualaInput(value) : value;
+}
+
+/** Keeps only the characters a numeric field accepts. */
+function clean(type: RecordField['type'], value: string) {
+  if (type === 'integer') return value.replace(/\D/g, '');
+  return type === 'decimal' ? value.replace(',', '.').replace(/[^\d.-]/g, '') : value;
 }
 
 /** Create or edit dialog for the small reference tables (partners, zones, rates...). */
@@ -48,12 +74,7 @@ export function RecordDialog<T>({
   const ready = fields.every((f) => f.optional || form[f.name] !== '');
 
   async function save() {
-    const values: Record<string, Value> = {};
-    for (const f of fields) {
-      const value = form[f.name];
-      if (value === '' && f.type !== 'text') values[f.name] = null;
-      else values[f.name] = f.type === 'integer' ? Number(value) : value;
-    }
+    const values = Object.fromEntries(fields.map((f) => [f.name, toValue(f, form[f.name])]));
     await onSave(values as T);
   }
 
@@ -70,7 +91,10 @@ export function RecordDialog<T>({
         {fields.map((f) => {
           const id = `record-${f.name}`;
           return (
-            <div key={f.name} className='grid content-start gap-2'>
+            <div
+              key={f.name}
+              className={cn('grid content-start gap-2', f.type === 'textarea' && 'sm:col-span-2')}
+            >
               <Label htmlFor={id}>{f.label}</Label>
               {f.type === 'switch' && (
                 <Switch
@@ -93,19 +117,25 @@ export function RecordDialog<T>({
                   ))}
                 </NativeSelect>
               )}
-              {(f.type === 'text' || f.type === 'integer') && (
-                <Input
+              {f.type === 'textarea' && (
+                <Textarea
                   id={id}
-                  inputMode={f.type === 'integer' ? 'numeric' : undefined}
+                  maxLength={f.maxLength}
                   value={String(form[f.name])}
-                  onChange={(e) =>
-                    set(
-                      f.name,
-                      f.type === 'integer' ? e.target.value.replace(/\D/g, '') : e.target.value
-                    )
-                  }
+                  onChange={(e) => set(f.name, e.target.value)}
                 />
               )}
+              {!['switch', 'select', 'textarea'].includes(f.type) && (
+                <Input
+                  id={id}
+                  type={f.type === 'datetime' ? 'datetime-local' : 'text'}
+                  inputMode={INPUT_MODES[f.type]}
+                  maxLength={f.maxLength}
+                  value={String(form[f.name])}
+                  onChange={(e) => set(f.name, clean(f.type, e.target.value))}
+                />
+              )}
+              {f.hint && <p className='text-muted-foreground text-xs'>{f.hint}</p>}
             </div>
           );
         })}
