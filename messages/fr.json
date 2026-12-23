@@ -1,5 +1,8 @@
 {
-  "app": { "name": "Vytrix Admin", "description": "Back-office de la marketplace Vytrix" },
+  "app": {
+    "name": "Vytrix Admin",
+    "description": "Back-office de la marketplace Vytrix"
+  },
   "nav": {
     "Dashboard": "Tableau de bord",
     "Product": "Produits",
@@ -7,9 +10,20 @@
     "Account": "Compte",
     "Notifications": "Notifications",
     "Settings": "Paramètres",
-    "Login": "Connexion"
+    "Login": "Connexion",
+    "Overview": "Vue d'ensemble",
+    "Team": "Équipe",
+    "Roles": "Rôles",
+    "Platform settings": "Paramètres plateforme",
+    "Audit log": "Journal d'audit",
+    "System": "Système",
+    "My settings": "Mes préférences"
   },
-  "common": { "language": "Langue", "french": "Français", "english": "English" },
+  "common": {
+    "language": "Langue",
+    "french": "Français",
+    "english": "English"
+  },
   "auth": {
     "title": "Connexion au back-office",
     "email": "E-mail",
@@ -26,5 +40,74 @@
     "invalidCredentials": "E-mail ou mot de passe incorrect.",
     "invalidCode": "Code invalide ou expiré.",
     "genericError": "Une erreur est survenue. Réessayez."
+  },
+  "table": {
+    "loading": "Chargement…",
+    "error": "Impossible de charger les données.",
+    "empty": "Aucun résultat.",
+    "total": "{count} résultat(s)",
+    "page": "page {page}/{pages}",
+    "previous": "Précédent",
+    "next": "Suivant"
+  },
+  "users": {
+    "title": "Utilisateurs",
+    "description": "Comptes acheteurs, vendeurs et livreurs.",
+    "email": "E-mail",
+    "name": "Nom",
+    "phone": "Téléphone",
+    "status": "Statut",
+    "created": "Création",
+    "actions": "Actions",
+    "suspend": "Suspendre",
+    "reactivate": "Réactiver",
+    "reasonPrompt": "Motif (obligatoire) :",
+    "actionError": "Action refusée ou impossible.",
+    "actionDone": "Statut mis à jour."
+  },
+  "staff": {
+    "title": "Équipe",
+    "description": "Membres du staff et leur rôle.",
+    "email": "E-mail",
+    "role": "Rôle",
+    "twoFactor": "Double authentification",
+    "enrolled": "Activée",
+    "notEnrolled": "Non activée",
+    "status": "Statut",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "roleName": "Nom",
+    "permissions": "Permissions",
+    "members": "Membres",
+    "type": "Type",
+    "system": "Système",
+    "custom": "Personnalisé",
+    "roleDescription": "Description"
+  },
+  "roles": {
+    "title": "Rôles et permissions",
+    "description": "Chaque membre du staff a un seul rôle."
+  },
+  "audit": {
+    "title": "Journal d'audit",
+    "description": "Actions sensibles du staff.",
+    "date": "Date",
+    "actor": "Auteur",
+    "action": "Action",
+    "entity": "Objet",
+    "ip": "IP"
+  },
+  "settings": {
+    "title": "Paramètres de la plateforme",
+    "description": "Règles ajustables : retraits, délais, commissions.",
+    "key": "Clé",
+    "value": "Valeur",
+    "customized": "modifié",
+    "edit": "Modifier",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "invalid": "Valeur invalide.",
+    "saveError": "Enregistrement refusé.",
+    "saved": "Paramètre enregistré."
   }
 }

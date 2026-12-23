@@ -1,5 +1,8 @@
 {
-  "app": { "name": "Vytrix Admin", "description": "Vytrix marketplace back-office" },
+  "app": {
+    "name": "Vytrix Admin",
+    "description": "Vytrix marketplace back-office"
+  },
   "nav": {
     "Dashboard": "Dashboard",
     "Product": "Products",
@@ -7,9 +10,20 @@
     "Account": "Account",
     "Notifications": "Notifications",
     "Settings": "Settings",
-    "Login": "Sign in"
+    "Login": "Sign in",
+    "Overview": "Overview",
+    "Team": "Team",
+    "Roles": "Roles",
+    "Platform settings": "Platform settings",
+    "Audit log": "Audit log",
+    "System": "System",
+    "My settings": "My settings"
   },
-  "common": { "language": "Language", "french": "Français", "english": "English" },
+  "common": {
+    "language": "Language",
+    "french": "Français",
+    "english": "English"
+  },
   "auth": {
     "title": "Back-office sign in",
     "email": "Email",
@@ -26,5 +40,74 @@
     "invalidCredentials": "Wrong email or password.",
     "invalidCode": "Invalid or expired code.",
     "genericError": "Something went wrong. Please try again."
+  },
+  "table": {
+    "loading": "Loading…",
+    "error": "Could not load data.",
+    "empty": "No results.",
+    "total": "{count} result(s)",
+    "page": "page {page}/{pages}",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "users": {
+    "title": "Users",
+    "description": "Buyer, seller and courier accounts.",
+    "email": "Email",
+    "name": "Name",
+    "phone": "Phone",
+    "status": "Status",
+    "created": "Created",
+    "actions": "Actions",
+    "suspend": "Suspend",
+    "reactivate": "Reactivate",
+    "reasonPrompt": "Reason (required):",
+    "actionError": "Action refused or failed.",
+    "actionDone": "Status updated."
+  },
+  "staff": {
+    "title": "Team",
+    "description": "Staff members and their role.",
+    "email": "Email",
+    "role": "Role",
+    "twoFactor": "Two-factor",
+    "enrolled": "Enabled",
+    "notEnrolled": "Not enabled",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "roleName": "Name",
+    "permissions": "Permissions",
+    "members": "Members",
+    "type": "Type",
+    "system": "System",
+    "custom": "Custom",
+    "roleDescription": "Description"
+  },
+  "roles": {
+    "title": "Roles and permissions",
+    "description": "Each staff member has exactly one role."
+  },
+  "audit": {
+    "title": "Audit log",
+    "description": "Sensitive staff actions.",
+    "date": "Date",
+    "actor": "Actor",
+    "action": "Action",
+    "entity": "Target",
+    "ip": "IP"
+  },
+  "settings": {
+    "title": "Platform settings",
+    "description": "Adjustable rules: withdrawals, delays, commissions.",
+    "key": "Key",
+    "value": "Value",
+    "customized": "changed",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "invalid": "Invalid value.",
+    "saveError": "Save refused.",
+    "saved": "Setting saved."
   }
 }

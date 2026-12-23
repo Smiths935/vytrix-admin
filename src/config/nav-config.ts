@@ -46,19 +46,49 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
-        title: 'Product',
-        url: '/dashboard/product',
-        icon: 'product',
-        shortcut: ['p', 'p'],
-        isActive: false,
-        items: []
-      },
-      {
         title: 'Users',
         url: '/dashboard/users',
         icon: 'teams',
         shortcut: ['u', 'u'],
         isActive: false,
+        access: { permission: 'user.view' },
+        items: []
+      }
+    ]
+  },
+  {
+    label: 'System',
+    items: [
+      {
+        title: 'Team',
+        url: '/dashboard/staff',
+        icon: 'teams',
+        isActive: false,
+        access: { permission: 'staff.manage' },
+        items: []
+      },
+      {
+        title: 'Roles',
+        url: '/dashboard/roles',
+        icon: 'settings',
+        isActive: false,
+        access: { permission: 'role.manage' },
+        items: []
+      },
+      {
+        title: 'Platform settings',
+        url: '/dashboard/platform-settings',
+        icon: 'settings',
+        isActive: false,
+        access: { permission: 'setting.manage' },
+        items: []
+      },
+      {
+        title: 'Audit log',
+        url: '/dashboard/audit',
+        icon: 'notification',
+        isActive: false,
+        access: { permission: 'audit.view' },
         items: []
       }
     ]
@@ -79,7 +109,7 @@ export const navGroups: NavGroup[] = [
             shortcut: ['n', 'n']
           },
           {
-            title: 'Settings',
+            title: 'My settings',
             url: '/dashboard/settings',
             icon: 'settings',
             shortcut: ['s', 's']
