@@ -12,7 +12,8 @@ Settings are in `wrangler.jsonc` and `open-next.config.ts`. No R2 cache: every p
 | Variable | When | Purpose |
 | --- | --- | --- |
 | `API_BASE_URL` | run time (Worker variable) | Public address of vytrix-api, without a trailing slash |
-| `NEXT_PUBLIC_FIREBASE_*` | build time | Firebase web configuration (`vytrix_test` or `vytrix`) |
+| `NEXT_PUBLIC_APP_ENV` | build time | `production` for the production build only |
+| `NEXT_PUBLIC_FIREBASE_*` | build time | Firebase web configuration of the `vytrix` project. Required in production; leave empty in dev and preview, which use `vytrix-test` |
 | `NEXT_PUBLIC_SENTRY_*`, `SENTRY_AUTH_TOKEN` | build time | Error tracking; `NEXT_PUBLIC_SENTRY_DISABLED=true` turns it off |
 
 Before the first release:
