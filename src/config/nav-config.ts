@@ -139,6 +139,27 @@ export const navGroups: NavGroup[] = [
     ]
   },
   {
+    label: 'Catalog',
+    items: [
+      {
+        title: 'Products',
+        url: '/dashboard/products',
+        icon: 'product',
+        isActive: false,
+        access: { permission: 'catalog.moderate' },
+        items: []
+      },
+      {
+        title: 'Categories',
+        url: '/dashboard/categories',
+        icon: 'forms',
+        isActive: false,
+        access: { permission: 'catalog.moderate' },
+        items: []
+      }
+    ]
+  },
+  {
     label: 'Trust',
     items: [
       {

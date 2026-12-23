@@ -11,7 +11,7 @@ export interface RecordField {
   label: string;
   type: 'text' | 'integer' | 'switch' | 'select';
   options?: { value: string; label: string }[];
-  /** An optional integer left empty is sent as null. */
+  /** An optional integer or select left empty is sent as null. */
   optional?: boolean;
 }
 
@@ -51,7 +51,8 @@ export function RecordDialog<T>({
     const values: Record<string, Value> = {};
     for (const f of fields) {
       const value = form[f.name];
-      values[f.name] = f.type === 'integer' ? (value === '' ? null : Number(value)) : value;
+      if (value === '' && f.type !== 'text') values[f.name] = null;
+      else values[f.name] = f.type === 'integer' ? Number(value) : value;
     }
     await onSave(values as T);
   }

@@ -33,7 +33,10 @@
     "Withdrawals": "Retraits et versements",
     "Payments": "Paiements",
     "Plans": "Abonnements",
-    "Ledger": "Grand livre"
+    "Ledger": "Grand livre",
+    "Catalog": "Catalogue",
+    "Products": "Produits",
+    "Categories": "Catégories et marques"
   },
   "common": {
     "language": "Langue",
@@ -199,7 +202,10 @@
     "in_reconciliation": "En vérification",
     "archived": "Archivée",
     "frozen": "Gelé",
-    "closed": "Fermé"
+    "closed": "Fermé",
+    "draft": "Brouillon",
+    "sold_out": "Épuisé",
+    "hidden_by_plan": "Masqué par l'abonnement"
   },
   "kyc": {
     "title": "Vérification d'identité",
@@ -644,5 +650,54 @@
       "provider_fees": "Frais pawaPay",
       "promotion_cost": "Codes promo et points"
     }
+  },
+  "products": {
+    "title": "Produits",
+    "description": "Modération des annonces des vendeurs.",
+    "name": "Produit",
+    "shop": "Boutique",
+    "category": "Catégorie",
+    "price": "Prix",
+    "stock": "Stock",
+    "created": "Création",
+    "status": "Statut",
+    "actions": "Actions",
+    "search": "Chercher un produit ou une boutique",
+    "open": "Ouvrir",
+    "condition": "État",
+    "imei": "IMEI",
+    "text": "Description",
+    "photo": "Photo {number}",
+    "inStock": "{count} en stock",
+    "suspend": "Retirer de la vente",
+    "suspendHelp": "Le produit n'est plus visible par les acheteurs.",
+    "restore": "Rendre au vendeur",
+    "restoreHelp": "Le produit redevient un brouillon. Le vendeur le remet en vente lui-même.",
+    "conditions": {
+      "new": "Neuf",
+      "used": "Occasion"
+    }
+  },
+  "categories": {
+    "title": "Catégories, marques et unités",
+    "description": "Classement des produits dans l'application.",
+    "categories": "Catégories",
+    "brands": "Marques",
+    "units": "Unités de vente",
+    "name": "Nom",
+    "nameFr": "Nom français",
+    "nameEn": "Nom anglais",
+    "slug": "Identifiant web (slug)",
+    "code": "Code",
+    "parent": "Catégorie parente",
+    "order": "Ordre d'affichage",
+    "highRisk": "Vendeur vérifié palier 2 exigé",
+    "yes": "Oui",
+    "actions": "Actions",
+    "edit": "Modifier",
+    "editTitle": "Modifier {name}",
+    "addCategory": "Ajouter une catégorie",
+    "addBrand": "Ajouter une marque",
+    "addUnit": "Ajouter une unité"
   }
 }

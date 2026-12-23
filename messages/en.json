@@ -33,7 +33,10 @@
     "Withdrawals": "Withdrawals and payouts",
     "Payments": "Payments",
     "Plans": "Plans",
-    "Ledger": "Ledger"
+    "Ledger": "Ledger",
+    "Catalog": "Catalog",
+    "Products": "Products",
+    "Categories": "Categories and brands"
   },
   "common": {
     "language": "Language",
@@ -199,7 +202,10 @@
     "in_reconciliation": "Being checked",
     "archived": "Archived",
     "frozen": "Frozen",
-    "closed": "Closed"
+    "closed": "Closed",
+    "draft": "Draft",
+    "sold_out": "Sold out",
+    "hidden_by_plan": "Hidden by plan"
   },
   "kyc": {
     "title": "Identity checks",
@@ -644,5 +650,54 @@
       "provider_fees": "pawaPay fees",
       "promotion_cost": "Promo codes and points"
     }
+  },
+  "products": {
+    "title": "Products",
+    "description": "Moderation of seller listings.",
+    "name": "Product",
+    "shop": "Shop",
+    "category": "Category",
+    "price": "Price",
+    "stock": "Stock",
+    "created": "Created",
+    "status": "Status",
+    "actions": "Actions",
+    "search": "Search product or shop",
+    "open": "Open",
+    "condition": "Condition",
+    "imei": "IMEI",
+    "text": "Description",
+    "photo": "Photo {number}",
+    "inStock": "{count} in stock",
+    "suspend": "Take off sale",
+    "suspendHelp": "Buyers can no longer see the product.",
+    "restore": "Give back to seller",
+    "restoreHelp": "The product becomes a draft. The seller puts it back on sale.",
+    "conditions": {
+      "new": "New",
+      "used": "Used"
+    }
+  },
+  "categories": {
+    "title": "Categories, brands and units",
+    "description": "How products are organised in the app.",
+    "categories": "Categories",
+    "brands": "Brands",
+    "units": "Units of sale",
+    "name": "Name",
+    "nameFr": "French name",
+    "nameEn": "English name",
+    "slug": "Web identifier (slug)",
+    "code": "Code",
+    "parent": "Parent category",
+    "order": "Display order",
+    "highRisk": "Seller must be verified at tier 2",
+    "yes": "Yes",
+    "actions": "Actions",
+    "edit": "Edit",
+    "editTitle": "Edit {name}",
+    "addCategory": "Add a category",
+    "addBrand": "Add a brand",
+    "addUnit": "Add a unit"
   }
 }
