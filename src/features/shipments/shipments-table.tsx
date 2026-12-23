@@ -1,0 +1,236 @@
+'use client';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useFormatter, useTranslations } from 'next-intl';
+import { ActionDialog, useStaffAction } from '@/components/data/action-dialog';
+import { ResourceTable, type Column } from '@/components/data/resource-table';
+import { StatusBadge } from '@/components/data/status-badge';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { ORDER_KEYS, OrderButton } from '@/features/orders/order-dialog';
+import { useCan } from '@/hooks/use-can';
+import { api } from '@/lib/api/client';
+import { unwrap, type ListQuery } from '@/lib/api/page';
+import type { components } from '@/lib/api/schema';
+
+type Shipment = components['schemas']['Shipment'];
+type Leg = components['schemas']['Leg'];
+type Courier = components['schemas']['StaffCourier'];
+
+const STATUSES = [
+  'awaiting_pickup',
+  'picked_up',
+  'in_transit',
+  'out_for_delivery',
+  'at_pickup_point',
+  'delivered',
+  'failed',
+  'returned',
+  'cancelled'
+];
+
+function AssignForm({
+  leg,
+  couriers,
+  onAssigned
+}: {
+  leg: Leg;
+  couriers: Courier[];
+  onAssigned: (shipment: Shipment) => void;
+}) {
+  const t = useTranslations('shipments');
+  const [courier, setCourier] = useState('');
+  const { run, busy } = useStaffAction([ORDER_KEYS[3]]);
+  const role = leg.kind === 'intercity' ? 'intercity_driver' : 'local_rider';
+
+  async function assign() {
+    await run(async () =>
+      onAssigned(
+        unwrap(
+          await api.POST('/api/v1/admin/legs/{id}/assign/', {
+            params: { path: { id: leg.id } },
+            body: { courier }
+          })
+        )
+      )
+    );
+  }
+
+  return (
+    <div className='mt-2 flex flex-wrap gap-2'>
+      <NativeSelect
+        aria-label={t('courier')}
+        value={courier}
+        onChange={(e) => setCourier(e.target.value)}
+      >
+        <NativeSelectOption value=''>{t('chooseCourier')}</NativeSelectOption>
+        {couriers
+          .filter((c) => c.role === role)
+          .map((c) => (
+            <NativeSelectOption key={c.user} value={c.user}>
+              {c.email}
+            </NativeSelectOption>
+          ))}
+      </NativeSelect>
+      <Button size='sm' disabled={!courier || busy} onClick={assign}>
+        {leg.current_status === 'assigned' ? t('reassign') : t('assign')}
+      </Button>
+    </div>
+  );
+}
+
+function IncidentAction({
+  shipment,
+  decision,
+  onDone
+}: {
+  shipment: Shipment;
+  decision: 'retry' | 'return';
+  onDone: (shipment: Shipment) => void;
+}) {
+  const t = useTranslations('shipments');
+  return (
+    <ActionDialog
+      label={t(decision)}
+      title={t(decision)}
+      description={t(`${decision}Help`)}
+      destructive={decision === 'return'}
+      withReason={decision === 'return'}
+      invalidate={ORDER_KEYS}
+      onConfirm={async (comment) =>
+        onDone(
+          unwrap(
+            await api.POST('/api/v1/admin/shipments/{id}/incident/', {
+              params: { path: { id: shipment.id } },
+              body: { decision, comment }
+            })
+          )
+        )
+      }
+    />
+  );
+}
+
+function ShipmentDialog({ initial, onClose }: { initial: Shipment; onClose: () => void }) {
+  const t = useTranslations('shipments');
+  const format = useFormatter();
+  const can = useCan();
+  const [shipment, setShipment] = useState(initial);
+  const couriers = useQuery({
+    queryKey: ['admin', 'couriers', 'active'],
+    enabled: can('courier.manage'),
+    queryFn: async () => {
+      const query: ListQuery = { page: 1, page_size: 100, status: 'active' };
+      return unwrap(await api.GET('/api/v1/admin/couriers/', { params: { query } })).results;
+    }
+  });
+
+  return (
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className='max-h-[90dvh] overflow-y-auto sm:max-w-2xl'>
+        <DialogHeader>
+          <DialogTitle>{t('dialogTitle')}</DialogTitle>
+        </DialogHeader>
+        <div className='flex flex-wrap items-center gap-2'>
+          <StatusBadge status={shipment.current_status} />
+          <OrderButton id={shipment.order} label={t('openOrder')} />
+          {shipment.current_status === 'failed' && (
+            <>
+              <IncidentAction shipment={shipment} decision='retry' onDone={setShipment} />
+              <IncidentAction shipment={shipment} decision='return' onDone={setShipment} />
+            </>
+          )}
+        </div>
+        <h3 className='font-medium'>{t('legs')}</h3>
+        <ol className='grid gap-2'>
+          {shipment.legs.map((leg) => (
+            <li key={leg.id} className='rounded-md border p-3'>
+              <div className='flex items-center justify-between gap-2'>
+                <span>
+                  {t(`kinds.${leg.kind}`)} · {leg.from_city}
+                  {leg.to_city !== leg.from_city && ` → ${leg.to_city}`}
+                </span>
+                <StatusBadge status={leg.current_status} />
+              </div>
+              {couriers.data && ['pending', 'assigned'].includes(leg.current_status ?? '') && (
+                <AssignForm leg={leg} couriers={couriers.data} onAssigned={setShipment} />
+              )}
+            </li>
+          ))}
+        </ol>
+        <h3 className='font-medium'>{t('events')}</h3>
+        <ul className='text-muted-foreground grid gap-1'>
+          {shipment.events
+            // GPS points are too many to read; the steps are what matters here.
+            .filter((e) => e.type !== 'position')
+            .map((e) => (
+              <li key={`${e.type}-${e.created_at}`}>
+                {format.dateTime(new Date(e.created_at), {
+                  dateStyle: 'short',
+                  timeStyle: 'short'
+                })}{' '}
+                · {t.has(`eventTypes.${e.type}`) ? t(`eventTypes.${e.type}`) : e.type}
+              </li>
+            ))}
+        </ul>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function ShipmentsTable() {
+  const t = useTranslations('shipments');
+  const ts = useTranslations('status');
+  const [current, setCurrent] = useState<Shipment | null>(null);
+  const columns: Column<Shipment>[] = [
+    {
+      header: t('route'),
+      cell: (s) => {
+        const from = s.legs[0]?.from_city ?? '—';
+        const to = s.legs.at(-1)?.to_city ?? from;
+        return from === to ? from : `${from} → ${to}`;
+      }
+    },
+    {
+      header: t('toAssign'),
+      cell: (s) =>
+        ['delivered', 'returned', 'cancelled'].includes(s.current_status ?? '')
+          ? '—'
+          : s.legs.filter((leg) => leg.current_status === 'pending').length
+    },
+    { header: t('ready'), cell: (s) => (s.ready_at ? t('yes') : t('no')) },
+    { header: t('status'), cell: (s) => <StatusBadge status={s.current_status} /> },
+    {
+      header: t('actions'),
+      cell: (s) => (
+        <div className='flex gap-2'>
+          <Button size='sm' variant='outline' onClick={() => setCurrent(s)}>
+            {t('open')}
+          </Button>
+          <OrderButton id={s.order} label={t('openOrder')} />
+        </div>
+      )
+    }
+  ];
+  return (
+    <>
+      <ResourceTable
+        queryKey={ORDER_KEYS[3]}
+        rowKey={(s) => s.id}
+        columns={columns}
+        filters={[
+          {
+            name: 'status',
+            label: t('status'),
+            options: STATUSES.map((value) => ({ value, label: ts(value) }))
+          }
+        ]}
+        fetchPage={async (query) =>
+          unwrap(await api.GET('/api/v1/admin/shipments/', { params: { query } }))
+        }
+      />
+      {current && <ShipmentDialog initial={current} onClose={() => setCurrent(null)} />}
+    </>
+  );
+}

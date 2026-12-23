@@ -57,6 +57,51 @@ export const navGroups: NavGroup[] = [
     ]
   },
   {
+    label: 'Operations',
+    items: [
+      {
+        title: 'Orders',
+        url: '/dashboard/orders',
+        icon: 'billing',
+        isActive: false,
+        access: { permission: 'order.view' },
+        items: []
+      },
+      {
+        title: 'Shipments',
+        url: '/dashboard/shipments',
+        icon: 'share',
+        isActive: false,
+        access: { permission: 'shipment.manage' },
+        items: []
+      },
+      {
+        title: 'Claims',
+        url: '/dashboard/claims',
+        icon: 'alertCircle',
+        isActive: false,
+        access: { permission: 'claim.decide' },
+        items: []
+      },
+      {
+        title: 'Support',
+        url: '/dashboard/tickets',
+        icon: 'chat',
+        isActive: false,
+        access: { permission: 'support.reply' },
+        items: []
+      },
+      {
+        title: 'DeliveryNetwork',
+        url: '/dashboard/delivery-network',
+        icon: 'product',
+        isActive: false,
+        access: { permission: 'partner.manage' },
+        items: []
+      }
+    ]
+  },
+  {
     label: 'Trust',
     items: [
       {

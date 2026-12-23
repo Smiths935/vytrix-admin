@@ -2,8 +2,17 @@
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 
-const NEGATIVE = new Set(['suspended', 'deleted', 'rejected']);
-const WAITING = new Set(['pending', 'submitted', 'under_review', 'open', 'contested']);
+const NEGATIVE = new Set(['suspended', 'deleted', 'rejected', 'failed', 'disputed']);
+const WAITING = new Set([
+  'pending',
+  'submitted',
+  'under_review',
+  'open',
+  'contested',
+  'pending_payment',
+  'awaiting_pickup',
+  'awaiting_shipment'
+]);
 
 /** Status in the staff member's language, coloured by meaning. */
 export function StatusBadge({ status }: { status?: string }) {

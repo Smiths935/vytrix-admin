@@ -48,6 +48,7 @@ export function ActionDialog({
   ready = true,
   children,
   invalidate,
+  onOpen,
   onConfirm
 }: {
   label: string;
@@ -58,6 +59,8 @@ export function ActionDialog({
   ready?: boolean;
   children?: ReactNode;
   invalidate: readonly (readonly unknown[])[];
+  /** Lets the parent reset its own fields each time the dialog opens. */
+  onOpen?: () => void;
   onConfirm: (reason: string) => Promise<unknown>;
 }) {
   const t = useTranslations('action');
@@ -77,6 +80,7 @@ export function ActionDialog({
         variant='outline'
         onClick={() => {
           setReason('');
+          onOpen?.();
           setOpen(true);
         }}
       >

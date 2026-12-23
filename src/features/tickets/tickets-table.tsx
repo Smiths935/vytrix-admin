@@ -1,0 +1,156 @@
+'use client';
+import { useState } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { useStaffAction } from '@/components/data/action-dialog';
+import { MessageThread } from '@/components/data/details';
+import { ResourceTable, type Column } from '@/components/data/resource-table';
+import { StatusBadge } from '@/components/data/status-badge';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { OrderButton } from '@/features/orders/order-dialog';
+import { api } from '@/lib/api/client';
+import { unwrap } from '@/lib/api/page';
+import type { components } from '@/lib/api/schema';
+
+type Ticket = components['schemas']['StaffTicket'];
+
+const KEY = ['admin', 'tickets'] as const;
+
+function TicketDialog({ initial, onClose }: { initial: Ticket; onClose: () => void }) {
+  const t = useTranslations('tickets');
+  const format = useFormatter();
+  const [ticket, setTicket] = useState(initial);
+  const [body, setBody] = useState('');
+  const { run, busy } = useStaffAction([KEY]);
+
+  async function reply(e: React.FormEvent) {
+    e.preventDefault();
+    await run(async () => {
+      const message = unwrap(
+        await api.POST('/api/v1/admin/tickets/{id}/reply/', {
+          params: { path: { id: ticket.id } },
+          body: { body: body.trim() }
+        })
+      );
+      setTicket({
+        ...ticket,
+        current_status: 'pending',
+        messages: [...ticket.messages, message]
+      });
+      setBody('');
+    });
+  }
+
+  async function resolve() {
+    const ok = await run(async () =>
+      unwrap(
+        await api.POST('/api/v1/admin/tickets/{id}/resolve/', {
+          params: { path: { id: ticket.id } }
+        })
+      )
+    );
+    if (ok) onClose();
+  }
+
+  return (
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className='max-h-[90dvh] overflow-y-auto sm:max-w-2xl'>
+        <DialogHeader>
+          <DialogTitle>{ticket.subject}</DialogTitle>
+          <DialogDescription>{ticket.user_email}</DialogDescription>
+        </DialogHeader>
+        <div className='flex flex-wrap items-center gap-2'>
+          <StatusBadge status={ticket.current_status} />
+          {ticket.order && <OrderButton id={ticket.order} label={t('openOrder')} />}
+          {ticket.current_status !== 'resolved' && (
+            <Button size='sm' variant='outline' disabled={busy} onClick={resolve}>
+              {t('resolve')}
+            </Button>
+          )}
+        </div>
+        <MessageThread
+          messages={ticket.messages.map((m) => ({
+            id: m.id,
+            author: t(`authors.${m.author_role}`),
+            body: m.body,
+            date: format.dateTime(new Date(m.created_at), {
+              dateStyle: 'short',
+              timeStyle: 'short'
+            }),
+            staff: m.author_role === 'staff'
+          }))}
+        />
+        {ticket.current_status !== 'resolved' ? (
+          <form onSubmit={reply} className='grid gap-2'>
+            <Label htmlFor='ticket-reply'>{t('reply')}</Label>
+            <Textarea id='ticket-reply' value={body} onChange={(e) => setBody(e.target.value)} />
+            <Button type='submit' disabled={busy || !body.trim()}>
+              {t('send')}
+            </Button>
+          </form>
+        ) : (
+          <p className='text-muted-foreground text-xs'>{t('closed')}</p>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function TicketsTable() {
+  const t = useTranslations('tickets');
+  const ts = useTranslations('status');
+  const format = useFormatter();
+  const [current, setCurrent] = useState<Ticket | null>(null);
+  const columns: Column<Ticket>[] = [
+    {
+      header: t('created'),
+      cell: (k) =>
+        format.dateTime(new Date(k.created_at), { dateStyle: 'short', timeStyle: 'short' })
+    },
+    { header: t('subject'), cell: (k) => k.subject },
+    { header: t('category'), cell: (k) => k.category },
+    { header: t('user'), cell: (k) => k.user_email },
+    {
+      header: t('status'),
+      cell: (k) => <StatusBadge status={k.current_status} />
+    },
+    {
+      header: t('actions'),
+      cell: (k) => (
+        <Button size='sm' variant='outline' onClick={() => setCurrent(k)}>
+          {t('open')}
+        </Button>
+      )
+    }
+  ];
+  return (
+    <>
+      <ResourceTable
+        queryKey={KEY}
+        rowKey={(k) => k.id}
+        columns={columns}
+        searchLabel={t('search')}
+        filters={[
+          {
+            name: 'status',
+            label: t('status'),
+            initial: 'open',
+            options: ['open', 'pending', 'resolved'].map((value) => ({ value, label: ts(value) }))
+          }
+        ]}
+        fetchPage={async (query) =>
+          unwrap(await api.GET('/api/v1/admin/tickets/', { params: { query } }))
+        }
+      />
+      {current && <TicketDialog initial={current} onClose={() => setCurrent(null)} />}
+    </>
+  );
+}
