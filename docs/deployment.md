@@ -1,23 +1,24 @@
 # Deployment
 
-The starter deploys to Vercel out of the box, or anywhere Docker runs. `next.config.ts` sets `output: 'standalone'`, so production builds are optimized for self-hosting.
+The back-office runs on Cloudflare Workers through [OpenNext](https://opennext.js.org/cloudflare).
 
-## Vercel (Recommended)
+## Cloudflare
 
-1. Connect the repository to Vercel
-2. Add environment variables in the dashboard
-3. Deploy
+- `pnpm cf:preview`: build and run the Worker locally.
+- `pnpm cf:deploy`: build and publish it (needs `wrangler login` or `CLOUDFLARE_API_TOKEN`).
 
-For other platforms, see the [Next.js deployment docs](https://nextjs.org/docs/app/getting-started/deploying).
+Settings are in `wrangler.jsonc` and `open-next.config.ts`. No R2 cache: every page is rendered on demand.
 
-## Environment Variables for Production
+| Variable | When | Purpose |
+| --- | --- | --- |
+| `API_BASE_URL` | run time (Worker variable) | Public address of vytrix-api, without a trailing slash |
+| `NEXT_PUBLIC_FIREBASE_*` | build time | Firebase web configuration (`vytrix_test` or `vytrix`) |
+| `NEXT_PUBLIC_SENTRY_*`, `SENTRY_AUTH_TOKEN` | build time | Error tracking; `NEXT_PUBLIC_SENTRY_DISABLED=true` turns it off |
 
-Ensure these are set in your deployment platform:
+Before the first release:
 
-- All `NEXT_PUBLIC_*` variables for client-side access
-- `SENTRY_*` variables if using error tracking
-
-Sentry source maps are uploaded automatically in CI.
+- The Worker is about 14 MiB uncompressed, far below the [64 MiB limit](https://developers.cloudflare.com/changelog/post/2026-09-04-increased-worker-size-limit/).
+- The domain of the back-office must be listed in Firebase, Authentication, Authorized domains.
 
 ## Docker
 

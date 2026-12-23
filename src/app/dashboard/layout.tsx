@@ -8,6 +8,8 @@ import { SessionSync } from '@/features/auth/components/session-sync';
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { TOKEN_COOKIE } from '@/lib/backend';
 
 export const metadata: Metadata = {
   title: 'Vytrix Admin',
@@ -19,8 +21,10 @@ export const metadata: Metadata = {
 };
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  // Persisting the sidebar state in the cookie.
   const cookieStore = await cookies();
+  // Only avoids showing empty pages: vytrix-api checks access (RBAC + second factor) on every call.
+  if (!cookieStore.get(TOKEN_COOKIE)?.value) redirect('/login');
+  // Persisting the sidebar state in the cookie.
   const defaultOpen = cookieStore.get('sidebar_state')?.value !== 'false';
   return (
     <KBar>
