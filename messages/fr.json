@@ -28,7 +28,12 @@
     "Shipments": "Expéditions",
     "Claims": "Réclamations",
     "Support": "Support",
-    "DeliveryNetwork": "Réseau de livraison"
+    "DeliveryNetwork": "Réseau de livraison",
+    "Money": "Argent",
+    "Withdrawals": "Retraits et versements",
+    "Payments": "Paiements",
+    "Plans": "Abonnements",
+    "Ledger": "Grand livre"
   },
   "common": {
     "language": "Langue",
@@ -186,7 +191,15 @@
     "superseded": "Remplacée",
     "awaiting_shipment": "Envoi attendu",
     "resolved": "Résolu",
-    "inactive": "Inactif"
+    "inactive": "Inactif",
+    "processing": "En cours",
+    "succeeded": "Versé",
+    "unknown": "À vérifier",
+    "created": "Créé",
+    "in_reconciliation": "En vérification",
+    "archived": "Archivée",
+    "frozen": "Gelé",
+    "closed": "Fermé"
   },
   "kyc": {
     "title": "Vérification d'identité",
@@ -477,6 +490,159 @@
       "rider_team": "Équipe de livreurs",
       "intercity": "Interurbain",
       "formal_courier": "Coursier agréé"
+    }
+  },
+  "overview": {
+    "title": "Tableau de bord",
+    "description": "Ce qui attend une action de l'équipe, et l'activité du jour.",
+    "toDo": "À traiter",
+    "today": "Aujourd'hui",
+    "orders": "Commandes payées",
+    "refunded": "Dont remboursées",
+    "sales": "Ventes",
+    "escrow": "Argent sous séquestre",
+    "queues": {
+      "kyc": "Identités à vérifier",
+      "claims": "Réclamations à trancher",
+      "returns": "Retours contestés",
+      "shipments": "Livraisons en échec",
+      "tickets": "Demandes de support",
+      "withdrawals": "Retraits à approuver",
+      "payouts_unknown": "Versements à vérifier"
+    }
+  },
+  "wallet": {
+    "open": "Portefeuille",
+    "title": "Portefeuille",
+    "balance": "Solde",
+    "status": "Statut",
+    "loadError": "Impossible de charger le portefeuille.",
+    "freeze": "Geler le portefeuille",
+    "freezeHelp": "La personne ne peut plus rien sortir de son portefeuille. L'argent qui lui est dû continue d'arriver.",
+    "unfreeze": "Dégeler le portefeuille",
+    "unfreezeHelp": "La personne peut de nouveau payer et retirer son argent."
+  },
+  "withdrawals": {
+    "title": "Retraits et versements",
+    "description": "Demandes de retrait vers Mobile Money, puis envoi des versements.",
+    "date": "Date",
+    "user": "Utilisateur",
+    "account": "Compte Mobile Money",
+    "amount": "Montant",
+    "fee": "Frais",
+    "mode": "Demande",
+    "modes": {
+      "manual": "Manuelle",
+      "auto_daily": "Automatique"
+    },
+    "status": "Statut",
+    "actions": "Actions",
+    "approve": "Approuver",
+    "approveTitle": "Approuver ce retrait ?",
+    "approveHelp": "L'argent partira au prochain envoi des versements.",
+    "reject": "Refuser",
+    "rejectTitle": "Refuser ce retrait ?",
+    "rejectHelp": "Le montant et les frais reviennent dans le portefeuille.",
+    "payoutsTitle": "Versements Mobile Money",
+    "unknownHelp": "« À vérifier » : l'opérateur n'a pas confirmé. Contrôlez la référence chez pawaPay avant toute autre action.",
+    "run": "Envoyer les versements",
+    "runTitle": "Envoyer les versements maintenant ?",
+    "runHelp": "Tous les retraits approuvés, et les retraits automatiques dus, partent vers Mobile Money sans attendre l'envoi du soir. C'est définitif.",
+    "reference": "Référence pawaPay"
+  },
+  "payments": {
+    "title": "Paiements",
+    "description": "Argent reçu des utilisateurs, par Mobile Money ou portefeuille.",
+    "date": "Date",
+    "payer": "Payeur",
+    "purpose": "Objet",
+    "provider": "Moyen",
+    "amount": "Montant",
+    "fee": "Frais",
+    "status": "Statut",
+    "note": "Remarque",
+    "reference": "Référence pawaPay",
+    "search": "Chercher un e-mail",
+    "purposes": {
+      "order": "Commande",
+      "subscription": "Abonnement",
+      "wallet_topup": "Recharge du portefeuille",
+      "group_buy": "Achat groupé",
+      "inspection": "Inspection"
+    },
+    "providers": {
+      "MTN_MOMO_CMR": "MTN MoMo",
+      "ORANGE_CMR": "Orange Money",
+      "WALLET": "Portefeuille"
+    },
+    "statuses": {
+      "in_reconciliation": "En vérification",
+      "created": "Créé",
+      "accepted": "Reçu par l'opérateur",
+      "processing": "En cours",
+      "completed": "Terminé",
+      "failed": "Échec"
+    }
+  },
+  "plans": {
+    "title": "Abonnements vendeurs",
+    "description": "Formules proposées aux vendeurs. Une formule s'archive, elle ne se supprime pas.",
+    "name": "Nom",
+    "price": "Prix (FCFA)",
+    "free": "Gratuit",
+    "duration": "Durée (jours)",
+    "maxShops": "Boutiques",
+    "maxProducts": "Produits en ligne",
+    "status": "Statut",
+    "actions": "Actions",
+    "edit": "Modifier",
+    "editTitle": "Modifier {name}",
+    "add": "Ajouter une formule"
+  },
+  "ledger": {
+    "title": "Grand livre",
+    "description": "Où se trouve l'argent, et les contrôles de cohérence.",
+    "controls": "Contrôles",
+    "refresh": "Relancer les contrôles",
+    "ok": "Correct",
+    "gaps": "{count} écart(s)",
+    "gap": "Écart de {amount}",
+    "unreachable": "pawaPay injoignable",
+    "align": "Aligner sur pawaPay",
+    "alignHelp": "Une écriture de {amount} sera passée sur les fonds propres de Vytrix. Aucun portefeuille d'utilisateur n'est touché. C'est définitif.",
+    "alignConfirm": "Je confirme avoir vérifié le solde chez pawaPay.",
+    "checks": {
+      "wallet_gaps": "Soldes des portefeuilles",
+      "unbalanced": "Écritures équilibrées",
+      "stuck_escrow": "Argent bloqué sur des commandes finies",
+      "points_gaps": "Points de fidélité",
+      "provider": "Solde réel chez pawaPay"
+    },
+    "groups": {
+      "held": "Argent détenu et dû",
+      "revenue": "Revenus",
+      "costs": "Charges"
+    },
+    "accounts": {
+      "pawapay_wallet": "Argent chez pawaPay, selon le livre",
+      "wallet_available": "Portefeuilles des utilisateurs",
+      "escrow": "Séquestre",
+      "withdrawal_in_progress": "Retraits en cours",
+      "rider_payable": "À payer aux livreurs",
+      "delivery_payable": "Livraisons à payer",
+      "points_liability": "Points de fidélité",
+      "seller_debt": "Dettes des vendeurs",
+      "refund_reserve": "Réserve de remboursement",
+      "platform_funds": "Fonds propres de Vytrix",
+      "paid_out": "Versé",
+      "commission_revenue": "Commissions",
+      "subscription_revenue": "Abonnements",
+      "service_fee_revenue": "Frais de service",
+      "delivery_revenue": "Marge de livraison",
+      "advertising_revenue": "Mises en avant",
+      "inspection_revenue": "Inspections",
+      "provider_fees": "Frais pawaPay",
+      "promotion_cost": "Codes promo et points"
     }
   }
 }

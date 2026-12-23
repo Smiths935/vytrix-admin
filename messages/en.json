@@ -28,7 +28,12 @@
     "Shipments": "Shipments",
     "Claims": "Claims",
     "Support": "Support",
-    "DeliveryNetwork": "Delivery network"
+    "DeliveryNetwork": "Delivery network",
+    "Money": "Money",
+    "Withdrawals": "Withdrawals and payouts",
+    "Payments": "Payments",
+    "Plans": "Plans",
+    "Ledger": "Ledger"
   },
   "common": {
     "language": "Language",
@@ -186,7 +191,15 @@
     "superseded": "Superseded",
     "awaiting_shipment": "Awaiting shipment",
     "resolved": "Resolved",
-    "inactive": "Inactive"
+    "inactive": "Inactive",
+    "processing": "Processing",
+    "succeeded": "Paid out",
+    "unknown": "To check",
+    "created": "Created",
+    "in_reconciliation": "Being checked",
+    "archived": "Archived",
+    "frozen": "Frozen",
+    "closed": "Closed"
   },
   "kyc": {
     "title": "Identity checks",
@@ -477,6 +490,159 @@
       "rider_team": "Rider team",
       "intercity": "Intercity",
       "formal_courier": "Formal courier"
+    }
+  },
+  "overview": {
+    "title": "Dashboard",
+    "description": "What needs the team's attention, and today's activity.",
+    "toDo": "To do",
+    "today": "Today",
+    "orders": "Paid orders",
+    "refunded": "Of which refunded",
+    "sales": "Sales",
+    "escrow": "Money in escrow",
+    "queues": {
+      "kyc": "Identities to check",
+      "claims": "Claims to decide",
+      "returns": "Contested returns",
+      "shipments": "Failed deliveries",
+      "tickets": "Support requests",
+      "withdrawals": "Withdrawals to approve",
+      "payouts_unknown": "Payouts to check"
+    }
+  },
+  "wallet": {
+    "open": "Wallet",
+    "title": "Wallet",
+    "balance": "Balance",
+    "status": "Status",
+    "loadError": "Could not load the wallet.",
+    "freeze": "Freeze the wallet",
+    "freezeHelp": "The person can no longer take money out. Money owed to them still arrives.",
+    "unfreeze": "Unfreeze the wallet",
+    "unfreezeHelp": "The person can pay and withdraw again."
+  },
+  "withdrawals": {
+    "title": "Withdrawals and payouts",
+    "description": "Withdrawal requests to Mobile Money, then payouts.",
+    "date": "Date",
+    "user": "User",
+    "account": "Mobile Money account",
+    "amount": "Amount",
+    "fee": "Fee",
+    "mode": "Request",
+    "modes": {
+      "manual": "Manual",
+      "auto_daily": "Automatic"
+    },
+    "status": "Status",
+    "actions": "Actions",
+    "approve": "Approve",
+    "approveTitle": "Approve this withdrawal?",
+    "approveHelp": "The money leaves with the next payout run.",
+    "reject": "Reject",
+    "rejectTitle": "Reject this withdrawal?",
+    "rejectHelp": "The amount and the fee go back to the wallet.",
+    "payoutsTitle": "Mobile Money payouts",
+    "unknownHelp": "\"To check\": the operator gave no confirmation. Check the reference with pawaPay before doing anything else.",
+    "run": "Send payouts",
+    "runTitle": "Send payouts now?",
+    "runHelp": "All approved withdrawals, and automatic ones due, go to Mobile Money without waiting for the evening run. This is final.",
+    "reference": "pawaPay reference"
+  },
+  "payments": {
+    "title": "Payments",
+    "description": "Money received from users, by Mobile Money or wallet.",
+    "date": "Date",
+    "payer": "Payer",
+    "purpose": "Purpose",
+    "provider": "Method",
+    "amount": "Amount",
+    "fee": "Fee",
+    "status": "Status",
+    "note": "Note",
+    "reference": "pawaPay reference",
+    "search": "Search email",
+    "purposes": {
+      "order": "Order",
+      "subscription": "Subscription",
+      "wallet_topup": "Wallet top-up",
+      "group_buy": "Group buy",
+      "inspection": "Inspection"
+    },
+    "providers": {
+      "MTN_MOMO_CMR": "MTN MoMo",
+      "ORANGE_CMR": "Orange Money",
+      "WALLET": "Wallet"
+    },
+    "statuses": {
+      "in_reconciliation": "Being checked",
+      "created": "Created",
+      "accepted": "Received by operator",
+      "processing": "Processing",
+      "completed": "Completed",
+      "failed": "Failed"
+    }
+  },
+  "plans": {
+    "title": "Seller plans",
+    "description": "Plans offered to sellers. A plan is archived, never deleted.",
+    "name": "Name",
+    "price": "Price (FCFA)",
+    "free": "Free",
+    "duration": "Duration (days)",
+    "maxShops": "Shops",
+    "maxProducts": "Live products",
+    "status": "Status",
+    "actions": "Actions",
+    "edit": "Edit",
+    "editTitle": "Edit {name}",
+    "add": "Add a plan"
+  },
+  "ledger": {
+    "title": "Ledger",
+    "description": "Where the money is, and consistency checks.",
+    "controls": "Checks",
+    "refresh": "Run checks again",
+    "ok": "OK",
+    "gaps": "{count} gap(s)",
+    "gap": "Gap of {amount}",
+    "unreachable": "pawaPay unreachable",
+    "align": "Align with pawaPay",
+    "alignHelp": "An entry of {amount} will be posted against Vytrix's own funds. No user wallet is touched. This is final.",
+    "alignConfirm": "I confirm I checked the balance with pawaPay.",
+    "checks": {
+      "wallet_gaps": "Wallet balances",
+      "unbalanced": "Balanced entries",
+      "stuck_escrow": "Money stuck on finished orders",
+      "points_gaps": "Loyalty points",
+      "provider": "Actual balance at pawaPay"
+    },
+    "groups": {
+      "held": "Money held and owed",
+      "revenue": "Revenue",
+      "costs": "Costs"
+    },
+    "accounts": {
+      "pawapay_wallet": "Money at pawaPay, per the ledger",
+      "wallet_available": "User wallets",
+      "escrow": "Escrow",
+      "withdrawal_in_progress": "Withdrawals in progress",
+      "rider_payable": "Owed to couriers",
+      "delivery_payable": "Deliveries to pay",
+      "points_liability": "Loyalty points",
+      "seller_debt": "Seller debts",
+      "refund_reserve": "Refund reserve",
+      "platform_funds": "Vytrix own funds",
+      "paid_out": "Paid out",
+      "commission_revenue": "Commissions",
+      "subscription_revenue": "Subscriptions",
+      "service_fee_revenue": "Service fees",
+      "delivery_revenue": "Delivery margin",
+      "advertising_revenue": "Promotions sold",
+      "inspection_revenue": "Inspections",
+      "provider_fees": "pawaPay fees",
+      "promotion_cost": "Promo codes and points"
     }
   }
 }

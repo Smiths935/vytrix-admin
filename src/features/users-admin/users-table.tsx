@@ -6,6 +6,7 @@ import { ResourceTable, type Column } from '@/components/data/resource-table';
 import { StatusBadge } from '@/components/data/status-badge';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { WalletButton } from '@/features/finance/wallet-button';
 import { useCan } from '@/hooks/use-can';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
@@ -137,6 +138,7 @@ export function UsersTable() {
         const seller = u.seller as Seller;
         return (
           <div className='flex flex-wrap gap-2'>
+            <WalletButton user={u.id} email={u.email} />
             {can('user.suspend') && <AccountAction user={u} />}
             {can('user.suspend') && seller && <SellerAction user={u} seller={seller} />}
             {can('sanction.apply') && seller && <SanctionAction user={u} />}

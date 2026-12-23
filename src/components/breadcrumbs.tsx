@@ -19,7 +19,7 @@ export function Breadcrumbs() {
     <Breadcrumb className='min-w-0'>
       <BreadcrumbList className='flex-nowrap'>
         {items.map((item, index) => (
-          <Fragment key={item.title}>
+          <Fragment key={item.link}>
             {index !== items.length - 1 && (
               <BreadcrumbItem className='hidden md:block'>
                 <BreadcrumbLink href={item.link}>{item.title}</BreadcrumbLink>

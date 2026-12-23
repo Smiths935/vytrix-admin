@@ -26,5 +26,7 @@ export function useFilteredNavItems(items: NavItem[]) {
 
 export function useFilteredNavGroups(groups: NavGroup[]) {
   const allowed = useAllowed();
-  return groups.map((g) => ({ ...g, items: filterItems(g.items, allowed) }));
+  return groups
+    .map((g) => ({ ...g, items: filterItems(g.items, allowed) }))
+    .filter((g) => g.items.length > 0);
 }

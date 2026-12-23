@@ -102,6 +102,43 @@ export const navGroups: NavGroup[] = [
     ]
   },
   {
+    label: 'Money',
+    items: [
+      {
+        title: 'Withdrawals',
+        url: '/dashboard/withdrawals',
+        icon: 'send',
+        isActive: false,
+        access: { permission: 'payout.run' },
+        items: []
+      },
+      {
+        title: 'Payments',
+        url: '/dashboard/payments',
+        icon: 'billing',
+        isActive: false,
+        access: { permission: 'ledger.view' },
+        items: []
+      },
+      {
+        title: 'Plans',
+        url: '/dashboard/plans',
+        icon: 'forms',
+        isActive: false,
+        access: { permission: 'plan.manage' },
+        items: []
+      },
+      {
+        title: 'Ledger',
+        url: '/dashboard/ledger',
+        icon: 'page',
+        isActive: false,
+        access: { permission: 'ledger.view' },
+        items: []
+      }
+    ]
+  },
+  {
     label: 'Trust',
     items: [
       {

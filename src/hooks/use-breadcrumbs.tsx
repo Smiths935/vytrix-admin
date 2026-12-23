@@ -15,7 +15,9 @@ const TITLES = new Map(
 export function useBreadcrumbs() {
   const pathname = usePathname();
   const tn = useNavTitle();
-  const segments = pathname.split('/').filter(Boolean);
+  const all = pathname.split('/').filter(Boolean);
+  // The home page is the dashboard itself: one crumb is enough.
+  const segments = pathname === '/dashboard/overview' ? all.slice(0, 1) : all;
   return segments.map((segment, index) => {
     const link = `/${segments.slice(0, index + 1).join('/')}`;
     const fallback = segment.charAt(0).toUpperCase() + segment.slice(1);
