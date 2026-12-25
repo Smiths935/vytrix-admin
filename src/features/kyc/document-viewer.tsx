@@ -35,7 +35,9 @@ export function DocumentViewer({ document }: { document: KycDocument }) {
     }
   }
 
-  const name = t(`documents.${document.doc_type}`);
+  // Admins can define new kinds of documents: those only have their key.
+  const key = `documents.${document.doc_type}`;
+  const name = t.has(key) ? t(key) : document.doc_type;
   return (
     <div className='rounded-md border p-3'>
       <div className='flex items-center justify-between gap-2'>

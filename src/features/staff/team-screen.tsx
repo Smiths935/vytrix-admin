@@ -34,7 +34,7 @@ function AssignRoleButton({ member }: { member?: Member }) {
       invalidate={INVALIDATE}
       onOpen={() => {
         setEmail(member?.email ?? '');
-        setRole(member?.role ?? '');
+        setRole(member?.role.id ?? '');
       }}
       onConfirm={async () => {
         const result = await api.POST('/api/v1/admin/staff/', {
@@ -81,7 +81,7 @@ function DeactivateButton({ member }: { member: Member }) {
       destructive
       invalidate={INVALIDATE}
       onConfirm={async () => {
-        const params = { path: { id: member.user } };
+        const params = { path: { id: member.user.id } };
         const { error, response } = await api.DELETE('/api/v1/admin/staff/{id}/', { params });
         if (error || !response.ok) unwrap({ error, response });
       }}
@@ -138,7 +138,7 @@ export function TeamScreen() {
       )}
       <ResourceTable
         queryKey={STAFF_KEY}
-        rowKey={(m) => m.user}
+        rowKey={(m) => m.user.id}
         columns={columns}
         fetchPage={async (query) =>
           unwrap(await api.GET('/api/v1/admin/staff/', { params: { query } }))

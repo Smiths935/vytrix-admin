@@ -19,6 +19,9 @@ export const fetchPartners = async (query: ListQuery) =>
 export const fetchZones = async (query: ListQuery) =>
   unwrap(await api.GET('/api/v1/admin/zones/', { params: { query: query as never } }));
 
+export const zoneName = ({ name, city }: { name: string; city: { name: string } }) =>
+  name === city.name ? name : `${city.name} · ${name}`;
+
 export function useReferences() {
   const cities = useQuery({ queryKey: [...KEYS.cities, 'all'], queryFn: () => fetchCities(ALL) });
   const partners = useQuery({
@@ -28,12 +31,7 @@ export function useReferences() {
   const zones = useQuery({ queryKey: [...KEYS.zones, 'all'], queryFn: () => fetchZones(ALL) });
   const city = new Map(cities.data?.results.map((c) => [c.id, c.name]));
   const partner = new Map(partners.data?.results.map((p) => [p.id, p.name]));
-  const zone = new Map(
-    zones.data?.results.map((z) => {
-      const cityName = city.get(z.city) ?? '…';
-      return [z.id, z.name === cityName ? z.name : `${cityName} · ${z.name}`];
-    })
-  );
+  const zone = new Map(zones.data?.results.map((z) => [z.id, zoneName(z)]));
   return { city, partner, zone };
 }
 

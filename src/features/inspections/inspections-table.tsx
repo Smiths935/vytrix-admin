@@ -65,8 +65,8 @@ function ScheduleButton({ inspection }: { inspection: Inspection }) {
         >
           <NativeSelectOption value=''>—</NativeSelectOption>
           {inspectors.map((c) => (
-            <NativeSelectOption key={c.user} value={c.user}>
-              {c.email}
+            <NativeSelectOption key={c.id} value={c.user.id}>
+              {c.name || c.email}
             </NativeSelectOption>
           ))}
         </NativeSelect>
@@ -102,9 +102,7 @@ function InspectionButton({ inspection }: { inspection: Inspection }) {
   const t = useTranslations('inspections');
   const money = useMoney();
   const format = useFormatter();
-  const inspectors = useInspectors();
   const [open, setOpen] = useState(false);
-  const inspector = inspectors?.find((c) => c.user === inspection.inspector)?.email;
   const verdict = inspection.conforms ? t('conforms') : t('notConforms');
   return (
     <>
@@ -119,10 +117,13 @@ function InspectionButton({ inspection }: { inspection: Inspection }) {
           <Details
             rows={[
               [t('status'), <StatusBadge key='s' status={inspection.current_status} />],
-              [t('shop'), inspection.shop],
+              [t('shop'), inspection.shop.name],
               [t('fee'), money(inspection.fee_xaf)],
               [t('inspectorPay'), money(inspection.inspector_pay_xaf)],
-              [t('inspector'), inspector ?? (inspection.inspector ? t('assigned') : '—')],
+              [
+                t('inspector'),
+                inspection.inspector?.user.full_name || (inspection.inspector ? t('assigned') : '—')
+              ],
               [t('questions'), inspection.questions || '—'],
               [t('verdict'), typeof inspection.conforms === 'boolean' ? verdict : '—'],
               [
@@ -173,7 +174,7 @@ export function InspectionsTable() {
       cell: (i) => format.dateTime(new Date(i.created_at), { dateStyle: 'short' })
     },
     { header: t('product'), cell: (i) => i.title },
-    { header: t('shop'), cell: (i) => i.shop },
+    { header: t('shop'), cell: (i) => i.shop.name },
     { header: t('fee'), cell: (i) => money(i.fee_xaf) },
     { header: t('status'), cell: (i) => <StatusBadge status={i.current_status} /> },
     {

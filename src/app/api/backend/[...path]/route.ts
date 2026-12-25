@@ -1,13 +1,14 @@
-import { ApiTimeoutError, backendFetch } from '@/lib/backend';
+import { ApiTimeoutError, backendFetch, isAllowed } from '@/lib/backend';
 
 const PASSED_HEADERS = ['content-type', 'content-disposition', 'x-content-type-options'];
 
-// Same-origin proxy: /api/backend/api/v1/admin/* -> vytrix-api /api/v1/admin/*
+// Same-origin proxy: /api/backend/api/v1/admin/* -> vytrix-api /api/v1/admin/*, plus the routes
+// of the sign-in codes. Everything else is refused.
 // The browser never sees the token.
 async function proxy(req: Request, ctx: { params: Promise<{ path: string[] }> }) {
   const { path } = await ctx.params;
   const escapes = path.some((part) => part === '.' || part === '..' || /[/\\]/.test(part));
-  if (escapes || path.slice(0, 3).join('/') !== 'api/v1/admin') {
+  if (escapes || !isAllowed(`${path.join('/')}/`, req.method)) {
     return Response.json({ detail: 'Not found' }, { status: 404 });
   }
   const hasBody = !['GET', 'HEAD'].includes(req.method);

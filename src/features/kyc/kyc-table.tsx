@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useStaffAction } from '@/components/data/action-dialog';
+import { Details } from '@/components/data/details';
 import { ResourceTable, type Column } from '@/components/data/resource-table';
 import { StatusBadge } from '@/components/data/status-badge';
 import { Button } from '@/components/ui/button';
@@ -52,9 +53,16 @@ function ReviewDialog({ item, onClose }: { item: Submission; onClose: () => void
         <DialogHeader>
           <DialogTitle>{t('reviewTitle', { email: item.user_email })}</DialogTitle>
           <DialogDescription>
-            {t(`subjects.${item.subject}`)} · {t('tier', { tier: item.tier_requested })}
+            {item.type_name}
+            {item.tier_requested ? ` · ${t('tier', { tier: item.tier_requested })}` : ''}
           </DialogDescription>
         </DialogHeader>
+        {item.answers.length > 0 && (
+          <section className='grid gap-2'>
+            <h3 className='font-medium'>{t('answers')}</h3>
+            <Details rows={item.answers.map((a) => [a.key, a.value])} />
+          </section>
+        )}
         {can('document.view_sensitive') ? (
           <>
             <p className='text-muted-foreground text-xs'>{t('traced')}</p>
@@ -119,8 +127,8 @@ export function KycTable() {
         format.dateTime(new Date(k.created_at), { dateStyle: 'short', timeStyle: 'short' })
     },
     { header: t('email'), cell: (k) => k.user_email },
-    { header: t('subject'), cell: (k) => t(`subjects.${k.subject}`) },
-    { header: t('tierHeader'), cell: (k) => k.tier_requested },
+    { header: t('subject'), cell: (k) => k.type_name },
+    { header: t('tierHeader'), cell: (k) => k.tier_requested ?? '—' },
     { header: t('documentsHeader'), cell: (k) => k.documents.length },
     { header: t('status'), cell: (k) => <StatusBadge status={k.current_status} /> },
     {

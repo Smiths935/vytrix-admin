@@ -129,7 +129,10 @@ export function ProductsTable() {
   const columns: Column<Product>[] = [
     { header: t('name'), cell: (p) => p.title },
     { header: t('shop'), cell: (p) => p.shop_name },
-    { header: t('category'), cell: (p) => names.get(p.category) ?? '—' },
+    {
+      header: t('category'),
+      cell: (p) => (locale === 'en' ? p.category.name_en : p.category.name_fr)
+    },
     { header: t('price'), cell: (p) => money(p.price_xaf) },
     { header: t('stock'), cell: (p) => p.stock_quantity ?? 0 },
     {
@@ -175,7 +178,7 @@ export function ProductsTable() {
       {current && (
         <ProductDialog
           product={current}
-          category={names.get(current.category)}
+          category={locale === 'en' ? current.category.name_en : current.category.name_fr}
           onClose={() => setCurrent(null)}
         />
       )}

@@ -127,7 +127,7 @@ function ClaimDialog({ claim, onClose }: { claim: Claim; onClose: () => void }) 
           <DialogTitle>{t('dialogTitle')}</DialogTitle>
         </DialogHeader>
         <div>
-          <OrderButton id={claim.order} label={t('openOrder')} />
+          <OrderButton id={claim.order.id} label={t('openOrder')} />
         </div>
         <Details
           rows={[

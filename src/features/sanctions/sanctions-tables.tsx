@@ -47,7 +47,7 @@ function AppealsTable() {
     },
     {
       header: t('sanctionRef'),
-      cell: (a) => <span className='font-mono text-xs'>{a.sanction.slice(-8)}</span>
+      cell: (a) => <span className='font-mono text-xs'>{a.sanction.id.slice(-8)}</span>
     },
     {
       header: t('body'),

@@ -28,10 +28,15 @@ const INPUT_MODES: Partial<Record<RecordField['type'], 'numeric' | 'decimal'>> =
 
 type Value = string | number | boolean | null;
 
+/** The API reads linked records as `{ id, name… }` and writes them as their id. */
+function linkId(value: unknown) {
+  return value && typeof value === 'object' && 'id' in value ? value.id : value;
+}
+
 function toForm(fields: RecordField[], initial: Record<string, unknown>) {
   return Object.fromEntries(
     fields.map((f) => {
-      const value = initial[f.name];
+      const value = linkId(initial[f.name]);
       if (f.type === 'switch') return [f.name, Boolean(value)];
       if (f.type === 'datetime') return [f.name, value ? toDoualaInput(String(value)) : ''];
       return [f.name, String(value ?? '')];

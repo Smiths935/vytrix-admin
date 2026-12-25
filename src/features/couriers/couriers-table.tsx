@@ -20,7 +20,7 @@ const ALL = { params: { query: { page: 1, page_size: 100 } } };
 
 function ActivateAction({ courier, partners }: { courier: Courier; partners: Partner[] }) {
   const t = useTranslations('couriers');
-  const [partner, setPartner] = useState(courier.partner ?? '');
+  const [partner, setPartner] = useState(courier.partner?.id ?? '');
   return (
     <ActionDialog
       label={t('activate')}
@@ -31,7 +31,7 @@ function ActivateAction({ courier, partners }: { courier: Courier; partners: Par
       onConfirm={async () =>
         unwrap(
           await api.POST('/api/v1/admin/couriers/{id}/activate/', {
-            params: { path: { id: courier.user } },
+            params: { path: { id: courier.user.id } },
             body: { partner }
           })
         )
@@ -68,21 +68,13 @@ export function CouriersTable() {
     enabled,
     queryFn: async () => unwrap(await api.GET('/api/v1/admin/partners/', ALL)).results
   });
-  const cities = useQuery({
-    queryKey: ['admin', 'cities', 'all'],
-    enabled,
-    queryFn: async () => unwrap(await api.GET('/api/v1/admin/cities/', ALL)).results
-  });
 
   const columns: Column<Courier>[] = [
     { header: t('email'), cell: (c) => c.email },
     { header: t('phone'), cell: (c) => c.phone || '—' },
     { header: t('role'), cell: (c) => t(`roles.${c.role}`) },
-    { header: t('city'), cell: (c) => cities.data?.find((x) => x.id === c.home_city)?.name ?? '—' },
-    {
-      header: t('partner'),
-      cell: (c) => partners.data?.find((x) => x.id === c.partner)?.name ?? '—'
-    },
+    { header: t('city'), cell: (c) => c.home_city.name },
+    { header: t('partner'), cell: (c) => c.partner?.name ?? '—' },
     { header: t('status'), cell: (c) => <StatusBadge status={c.current_status} /> },
     {
       header: t('actions'),
@@ -102,7 +94,7 @@ export function CouriersTable() {
               onConfirm={async (reason) =>
                 unwrap(
                   await api.POST('/api/v1/admin/couriers/{id}/suspend/', {
-                    params: { path: { id: c.user } },
+                    params: { path: { id: c.user.id } },
                     body: { reason }
                   })
                 )
@@ -116,7 +108,7 @@ export function CouriersTable() {
   return (
     <ResourceTable
       queryKey={KEY}
-      rowKey={(c) => c.user}
+      rowKey={(c) => c.id}
       columns={columns}
       filters={[
         {

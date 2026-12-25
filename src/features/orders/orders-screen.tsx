@@ -83,7 +83,7 @@ function RefundsTable() {
     { header: t('amount'), cell: (r) => money(r.amount_xaf) },
     { header: t('refundReason'), cell: (r) => t(`reasons.${r.reason}`) },
     { header: t('status'), cell: (r) => <StatusBadge status={r.current_status} /> },
-    { header: t('actions'), cell: (r) => <OrderButton id={r.order} label={t('openOrder')} /> }
+    { header: t('actions'), cell: (r) => <OrderButton id={r.order.id} label={t('openOrder')} /> }
   ];
   return (
     <ResourceTable

@@ -1,11 +1,9 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   getMultiFactorResolver,
-  sendEmailVerification,
-  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   TotpMultiFactorGenerator,
@@ -21,20 +19,19 @@ import { api } from '@/lib/api/client';
 import { ApiError, unwrap } from '@/lib/api/page';
 import { firebaseAuth } from '@/lib/firebase';
 import { CodeField } from './code-field';
+import { EmailCodeForm } from './email-code-form';
+import { PasswordResetForm } from './password-reset-form';
+import { sendEmailCode } from '../email-codes';
 import { createTotpSecret, TotpEnroll } from './totp-enroll';
 
 type Step =
   | { name: 'credentials' }
   | { name: 'mfa'; resolver: MultiFactorResolver; enrolled: boolean }
-  | { name: 'enroll'; user: User; secret: TotpSecret };
+  | { name: 'enroll'; user: User; secret: TotpSecret }
+  | { name: 'verifyEmail'; user: User; wait: number }
+  | { name: 'reset' };
 
-type Message =
-  | 'notStaff'
-  | 'verifyEmail'
-  | 'verifyEmailFailed'
-  | 'totpDisabled'
-  | 'serverDown'
-  | 'genericError';
+type Message = 'notStaff' | 'mailUnavailable' | 'totpDisabled' | 'serverDown' | 'genericError';
 
 /** Stops the sign-in with a message of the `auth` namespace. */
 class LoginError extends Error {
@@ -71,21 +68,25 @@ async function checkStaff(user: User): Promise<'ok' | 'needsSetup'> {
     if (!(err instanceof ApiError)) throw new LoginError('genericError');
     if (err.status >= 500) throw new LoginError('serverDown');
     if (![401, 403].includes(err.status)) throw new LoginError('genericError');
-    // The API has no error code for these two cases, only its messages.
-    if (/TOTP|adresse e-mail/.test(err.detail ?? '')) return 'needsSetup';
+    // The missing second factor has no error code, only a message.
+    if (err.code === 'email_unverified' || /TOTP/.test(err.detail ?? '')) return 'needsSetup';
     throw new LoginError('notStaff');
   }
 }
 
-async function startEnrollment(user: User): Promise<Step> {
+async function startEnrollment(user: User, locale: string): Promise<Step> {
   // Firebase only accepts a second factor on a verified e-mail.
   if (!user.emailVerified) {
+    let sent;
     try {
-      await sendEmailVerification(user);
+      sent = await sendEmailCode(locale);
     } catch {
-      throw new LoginError('verifyEmailFailed');
+      throw new LoginError('mailUnavailable');
     }
-    throw new LoginError('verifyEmail');
+    if (!sent.verified) return { name: 'verifyEmail', user, wait: sent.wait };
+    // Confirmed elsewhere since this sign-in: Firebase needs a token that says so.
+    await user.reload();
+    await user.getIdToken(true);
   }
   try {
     return { name: 'enroll', user, secret: await createTotpSecret(user) };
@@ -97,6 +98,7 @@ async function startEnrollment(user: User): Promise<Step> {
 
 export function LoginForm() {
   const t = useTranslations('auth');
+  const locale = useLocale();
   const router = useRouter();
   const [step, setStep] = useState<Step>({ name: 'credentials' });
   const [email, setEmail] = useState('');
@@ -109,7 +111,7 @@ export function LoginForm() {
   async function finish(user: User) {
     try {
       if ((await checkStaff(user)) === 'ok') router.replace('/dashboard/overview');
-      else setStep(await startEnrollment(user));
+      else setStep(await startEnrollment(user, locale));
     } catch (err) {
       await leave();
       setStep({ name: 'credentials' });
@@ -117,23 +119,15 @@ export function LoginForm() {
     }
   }
 
-  async function resetPassword() {
+  /** The address is confirmed: goes on with the sign-in, with a token that says so. */
+  async function afterEmail(user: User) {
     setError(null);
-    setNotice(null);
-    if (!email.trim()) return setError(t('emailFirst'));
-    setBusy(true);
     try {
-      await sendPasswordResetEmail(firebaseAuth(), email.trim());
-      setNotice(t('resetSent'));
+      await user.reload();
+      await finish(user);
     } catch (err) {
-      const code = codeOf(err);
-      // Same answer for an unknown address, so the page does not reveal who has an account.
-      if (code === 'auth/user-not-found') setNotice(t('resetSent'));
-      else if (code === 'auth/too-many-requests') setError(t('tooManyRequests'));
-      else if (code === 'auth/invalid-email') setError(t('emailFirst'));
-      else setError(t('genericError'));
-    } finally {
-      setBusy(false);
+      setStep({ name: 'credentials' });
+      setError(t(err instanceof LoginError ? err.key : 'genericError'));
     }
   }
 
@@ -189,6 +183,34 @@ export function LoginForm() {
         secret={step.secret}
         // The current token was issued without the second factor: sign in again to get one with it.
         onEnrolled={() => signIn(true)}
+      />
+    );
+  }
+
+  if (step.name === 'verifyEmail') {
+    return (
+      <EmailCodeForm
+        email={step.user.email ?? email}
+        initialWait={step.wait}
+        onVerified={() => afterEmail(step.user)}
+        onCancel={async () => {
+          await leave();
+          setStep({ name: 'credentials' });
+        }}
+      />
+    );
+  }
+  if (step.name === 'reset') {
+    return (
+      <PasswordResetForm
+        initialEmail={email}
+        onDone={(address) => {
+          setEmail(address);
+          setPassword('');
+          setNotice(t('passwordChanged'));
+          setStep({ name: 'credentials' });
+        }}
+        onCancel={() => setStep({ name: 'credentials' })}
       />
     );
   }
@@ -250,7 +272,16 @@ export function LoginForm() {
         {step.name === 'mfa' ? t('verify') : t('signIn')}
       </Button>
       {step.name === 'credentials' && (
-        <Button type='button' variant='link' disabled={busy} onClick={resetPassword}>
+        <Button
+          type='button'
+          variant='link'
+          disabled={busy}
+          onClick={() => {
+            setError(null);
+            setNotice(null);
+            setStep({ name: 'reset' });
+          }}
+        >
           {t('forgotPassword')}
         </Button>
       )}

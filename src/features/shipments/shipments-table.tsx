@@ -68,8 +68,8 @@ function AssignForm({
         {couriers
           .filter((c) => c.role === role)
           .map((c) => (
-            <NativeSelectOption key={c.user} value={c.user}>
-              {c.email}
+            <NativeSelectOption key={c.id} value={c.user.id}>
+              {c.name || c.email}
             </NativeSelectOption>
           ))}
       </NativeSelect>
@@ -134,7 +134,7 @@ function ShipmentDialog({ initial, onClose }: { initial: Shipment; onClose: () =
         </DialogHeader>
         <div className='flex flex-wrap items-center gap-2'>
           <StatusBadge status={shipment.current_status} />
-          <OrderButton id={shipment.order} label={t('openOrder')} />
+          <OrderButton id={shipment.order.id} label={t('openOrder')} />
           {shipment.current_status === 'failed' && (
             <>
               <IncidentAction shipment={shipment} decision='retry' onDone={setShipment} />
@@ -148,8 +148,8 @@ function ShipmentDialog({ initial, onClose }: { initial: Shipment; onClose: () =
             <li key={leg.id} className='rounded-md border p-3'>
               <div className='flex items-center justify-between gap-2'>
                 <span>
-                  {t(`kinds.${leg.kind}`)} · {leg.from_city}
-                  {leg.to_city !== leg.from_city && ` → ${leg.to_city}`}
+                  {t(`kinds.${leg.kind}`)} · {leg.from_city.name}
+                  {leg.to_city.id !== leg.from_city.id && ` → ${leg.to_city.name}`}
                 </span>
                 <StatusBadge status={leg.current_status} />
               </div>
@@ -187,8 +187,8 @@ export function ShipmentsTable() {
     {
       header: t('route'),
       cell: (s) => {
-        const from = s.legs[0]?.from_city ?? '—';
-        const to = s.legs.at(-1)?.to_city ?? from;
+        const from = s.legs[0]?.from_city.name ?? '—';
+        const to = s.legs.at(-1)?.to_city.name ?? from;
         return from === to ? from : `${from} → ${to}`;
       }
     },
@@ -208,7 +208,7 @@ export function ShipmentsTable() {
           <Button size='sm' variant='outline' onClick={() => setCurrent(s)}>
             {t('open')}
           </Button>
-          <OrderButton id={s.order} label={t('openOrder')} />
+          <OrderButton id={s.order.id} label={t('openOrder')} />
         </div>
       )
     }

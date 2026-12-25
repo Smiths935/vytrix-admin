@@ -269,6 +269,14 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
+        title: 'Emails',
+        url: '/dashboard/emails',
+        icon: 'send',
+        isActive: false,
+        access: { permission: 'setting.manage' },
+        items: []
+      },
+      {
         title: 'Audit log',
         url: '/dashboard/audit',
         icon: 'page',

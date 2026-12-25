@@ -56,4 +56,4 @@ Before the first sign-in, once per Firebase project:
 2. Turn on TOTP multi-factor authentication. The Firebase console has no switch for it: use the Admin SDK (`projectConfigManager().updateProjectConfig`) as described in https://firebase.google.com/docs/auth/web/totp-mfa.
 3. Add the domain of the back office to the authorized domains, and make sure e-mail/password sign-in is on.
 
-Staff need a verified e-mail address. If it is not verified, the login page sends them the link.
+Staff need a verified e-mail address. If it is not verified, the login page asks for the six-digit code that vytrix-api sends by e-mail. "Forgot your password" uses such a code too: Firebase sends no e-mail. vytrix-api therefore needs `FIREBASE_SERVICE_ACCOUNT_JSON` and a working `EMAIL_TRANSPORT`. The texts are edited in the Emails page (`setting.manage`).

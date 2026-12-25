@@ -143,7 +143,7 @@ export function CampaignsTable() {
     {
       header: t('audience'),
       cell: (c) => {
-        const city = c.city && (cities?.find((x) => x.id === c.city)?.name ?? t('oneCity'));
+        const city = c.city?.name;
         return `${t(`audiences.${c.audience ?? 'all'}`)}${city ? ` · ${city}` : ''}`;
       }
     },

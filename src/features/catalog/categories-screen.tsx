@@ -35,8 +35,8 @@ function Categories() {
   const t = useTranslations('categories');
   const locale = useLocale();
   const { data: all = [] } = useQuery(allCategoriesQuery);
-  const name = (c: Category) => (locale === 'en' ? c.name_en : c.name_fr);
-  const names = new Map(all.map((c) => [c.id, name(c)]));
+  const name = (c: Pick<Category, 'name_fr' | 'name_en'>) =>
+    locale === 'en' ? c.name_en : c.name_fr;
   /** `self` cannot be its own parent. */
   const fields = (self?: string): RecordField[] => [
     { name: 'name_fr', label: t('nameFr'), type: 'text' },
@@ -55,7 +55,7 @@ function Categories() {
   const columns: Column<Category>[] = [
     { header: t('nameFr'), cell: (c) => c.name_fr },
     { header: t('nameEn'), cell: (c) => c.name_en },
-    { header: t('parent'), cell: (c) => (c.parent ? (names.get(c.parent) ?? '…') : '—') },
+    { header: t('parent'), cell: (c) => (c.parent ? name(c.parent) : '—') },
     { header: t('order'), cell: (c) => c.sort_order ?? 0 },
     { header: t('highRisk'), cell: (c) => (c.high_risk ? t('yes') : '—') },
     {

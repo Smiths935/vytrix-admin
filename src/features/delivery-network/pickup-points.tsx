@@ -45,7 +45,7 @@ export function PickupPoints({ refs }: { refs: References }) {
 
   async function toInput({ manager_email, hours, ...rest }: Form, current?: PickupPoint) {
     const email = manager_email?.trim().toLowerCase();
-    let manager = current?.manager;
+    let manager = current?.manager.id;
     if (email) {
       const query: ListQuery = { page: 1, page_size: 100, q: email };
       const { results } = unwrap(await api.GET('/api/v1/admin/users/', { params: { query } }));
@@ -79,8 +79,8 @@ export function PickupPoints({ refs }: { refs: References }) {
 
   const columns: Column<PickupPoint>[] = [
     { header: t('name'), cell: (p) => p.name },
-    { header: t('city'), cell: (p) => refs.city.get(p.city) ?? '…' },
-    { header: t('partner'), cell: (p) => refs.partner.get(p.partner) ?? '…' },
+    { header: t('city'), cell: (p) => p.city.name },
+    { header: t('partner'), cell: (p) => p.partner.name },
     { header: t('address'), cell: (p) => p.address_text },
     {
       header: t('hours'),

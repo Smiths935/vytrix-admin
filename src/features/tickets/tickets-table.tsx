@@ -43,7 +43,7 @@ function TicketDialog({ initial, onClose }: { initial: Ticket; onClose: () => vo
       setTicket({
         ...ticket,
         current_status: 'pending',
-        messages: [...ticket.messages, message]
+        messages: [...ticket.messages, { ...message, attachments: [] }]
       });
       setBody('');
     });
@@ -69,7 +69,7 @@ function TicketDialog({ initial, onClose }: { initial: Ticket; onClose: () => vo
         </DialogHeader>
         <div className='flex flex-wrap items-center gap-2'>
           <StatusBadge status={ticket.current_status} />
-          {ticket.order && <OrderButton id={ticket.order} label={t('openOrder')} />}
+          {ticket.order && <OrderButton id={ticket.order.id} label={t('openOrder')} />}
           {ticket.current_status !== 'resolved' && (
             <Button size='sm' variant='outline' disabled={busy} onClick={resolve}>
               {t('resolve')}

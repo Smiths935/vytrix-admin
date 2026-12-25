@@ -86,7 +86,7 @@ function Withdrawals() {
       cell: (w) => (
         <div className='flex flex-wrap gap-2'>
           {w.current_status === 'requested' && <Decision item={w} />}
-          <WalletButton user={w.user} email={w.email} />
+          <WalletButton user={w.user.id} email={w.email} />
         </div>
       )
     }

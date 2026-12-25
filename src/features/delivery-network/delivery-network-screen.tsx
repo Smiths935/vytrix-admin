@@ -18,6 +18,7 @@ import {
   KEYS,
   toOptions,
   useReferences,
+  zoneName,
   type References
 } from './references';
 
@@ -41,9 +42,9 @@ function Rates({ refs }: { refs: References }) {
     { name: 'is_active', label: t('active'), type: 'switch' }
   ];
   const columns: Column<S['Rate']>[] = [
-    { header: t('partner'), cell: (r) => refs.partner.get(r.partner) ?? '…' },
-    { header: t('from'), cell: (r) => refs.zone.get(r.from_zone) ?? '…' },
-    { header: t('to'), cell: (r) => refs.zone.get(r.to_zone) ?? '…' },
+    { header: t('partner'), cell: (r) => r.partner.name },
+    { header: t('from'), cell: (r) => zoneName(r.from_zone) },
+    { header: t('to'), cell: (r) => zoneName(r.to_zone) },
     { header: t('baseFee'), cell: (r) => money(r.base_fee_xaf) },
     {
       header: t('couriersPay'),
@@ -180,7 +181,7 @@ function Zones({ refs }: { refs: References }) {
     { name: 'is_default', label: t('defaultZone'), type: 'switch' }
   ];
   const columns: Column<S['ZoneAdmin']>[] = [
-    { header: t('city'), cell: (z) => refs.city.get(z.city) ?? '…' },
+    { header: t('city'), cell: (z) => z.city.name },
     { header: t('name'), cell: (z) => z.name },
     { header: t('defaultZone'), cell: (z) => (z.is_default ? t('yes') : '—') },
     {
@@ -231,7 +232,7 @@ function Zones({ refs }: { refs: References }) {
 function Cities() {
   const t = useTranslations('network');
   const { run, busy } = useStaffAction([KEYS.cities]);
-  const columns: Column<S['CityAdmin']>[] = [
+  const columns: Column<S['City']>[] = [
     { header: t('city'), cell: (c) => c.name },
     {
       header: t('open'),

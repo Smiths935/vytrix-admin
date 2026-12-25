@@ -10,13 +10,26 @@ const WRITE_TIMEOUT_MS = 60_000;
 /** vytrix-api accepted the connection but did not answer in time. */
 export class ApiTimeoutError extends Error {}
 
-/** Server-side call to vytrix-api staff routes (`api/v1/admin/...`) with the staff ID token. */
+/** Sign-in codes sent by e-mail: the only routes used before the staff member is let in. */
+const SIGN_IN_ROUTES = [
+  'api/v1/auth/email-code/',
+  'api/v1/auth/email-code/confirm/',
+  'api/v1/auth/password-reset/',
+  'api/v1/auth/password-reset/confirm/'
+];
+
+export function isAllowed(path: string, method = 'GET') {
+  if (path.startsWith('api/v1/admin/')) return true;
+  return method === 'POST' && SIGN_IN_ROUTES.includes(path);
+}
+
+/** Server-side call to the vytrix-api routes the back-office may use, with the staff ID token. */
 export async function backendFetch(path: string, init: RequestInit = {}) {
   const token = (await cookies()).get(TOKEN_COOKIE)?.value;
   const headers = new Headers(init.headers);
   if (token) headers.set('Authorization', `Bearer ${token}`);
   const clean = path.replace(/^\/+/, '');
-  if (!clean.startsWith('api/v1/admin/')) throw new Error('Only staff routes are allowed');
+  if (!isAllowed(clean.split('?')[0], init.method)) throw new Error('Route not allowed');
   const isRead = ['GET', 'HEAD'].includes(init.method ?? 'GET');
   // Limits the wait for an answer, not the download that follows it (identity documents).
   const controller = new AbortController();
