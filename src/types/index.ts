@@ -1,10 +1,11 @@
+import type { Feature } from '@/hooks/use-features';
 import { Icons } from '@/components/icons';
 
 export interface PermissionCheck {
   permission?: string;
   plan?: string;
   /** Hidden while this feature is frozen in the settings. */
-  feature?: 'sanctions' | 'points';
+  feature?: Feature;
   role?: string;
   requireOrg?: boolean;
 }

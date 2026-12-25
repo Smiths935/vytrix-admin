@@ -22,7 +22,6 @@ import type { components } from '@/lib/api/schema';
 import { ReturnsTable } from './returns-table';
 
 type Claim = components['schemas']['StaffClaim'];
-type StaffReturn = components['schemas']['StaffReturn'];
 type Outcome = components['schemas']['ClaimOutcomeEnum'];
 
 const OUTCOMES: Outcome[] = [
@@ -122,7 +121,6 @@ function ClaimDialog({ claim, onClose }: { claim: Claim; onClose: () => void }) 
   const t = useTranslations('claims');
   const format = useFormatter();
   const money = useMoney();
-  const returned = claim.return_request as Pick<StaffReturn, 'media'> | null;
   const date = (value: string) =>
     format.dateTime(new Date(value), { dateStyle: 'short', timeStyle: 'short' });
   return (
@@ -182,7 +180,7 @@ function ClaimDialog({ claim, onClose }: { claim: Claim; onClose: () => void }) 
             />
           </>
         )}
-        <Attachments files={returned?.media} title={t('returnPhotos')} />
+        <Attachments files={claim.return_request?.media} title={t('returnPhotos')} />
         <StatusHistory resource='claim' id={claim.id} />
         {claim.current_status === 'open' && <DecisionForm claim={claim} onDone={onClose} />}
       </DialogContent>

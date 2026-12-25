@@ -74,7 +74,7 @@ function Rates({ refs }: { refs: References }) {
             }
           />
           <DeleteButton
-            name={`r{r.partner.name} · r{zoneName(r.from_zone)} → r{zoneName(r.to_zone)}`}
+            name={`${r.partner.name} · ${zoneName(r.from_zone)} → ${zoneName(r.to_zone)}`}
             invalidate={[KEYS.rates]}
             onDelete={async () =>
               unwrap(

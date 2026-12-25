@@ -16,6 +16,7 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table';
+import { staffMeQuery } from '@/features/auth/api';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
@@ -44,7 +45,11 @@ function toDraft(value: unknown) {
 /** Admin-adjustable settings (withdrawal rules, delays, commissions...): never static (D-026). */
 export function SettingsList() {
   const t = useTranslations('settings');
-  const { run, busy } = useStaffAction([['admin', 'settings']]);
+  const { run, busy } = useStaffAction([
+    ['admin', 'settings'],
+    // Tells which features are frozen: the menu follows at once.
+    staffMeQuery.queryKey
+  ]);
   const show = (v: unknown) =>
     typeof v === 'boolean' ? (v ? t('yes') : t('no')) : toDraft(v) || t('unset');
   const [editing, setEditing] = useState<string | null>(null);

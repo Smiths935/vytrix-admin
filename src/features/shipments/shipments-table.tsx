@@ -25,8 +25,6 @@ import type { components } from '@/lib/api/schema';
 
 type Shipment = components['schemas']['StaffShipment'];
 type Leg = components['schemas']['StaffLeg'];
-/** Failed delivery attempt; untyped in the API schema. */
-type Failure = { reason: string; at: string; details: string };
 type Courier = components['schemas']['StaffCourier'];
 
 const STATUSES = [
@@ -128,7 +126,7 @@ function ShipmentDialog({ initial, onClose }: { initial: Shipment; onClose: () =
   const format = useFormatter();
   const can = useCan();
   const [shipment, setShipment] = useState(initial);
-  const failures = shipment.failures as unknown as Failure[];
+  const { failures } = shipment;
   const date = (iso: string) =>
     format.dateTime(new Date(iso), { dateStyle: 'short', timeStyle: 'short' });
   const couriers = useQuery({
@@ -183,6 +181,11 @@ function ShipmentDialog({ initial, onClose }: { initial: Shipment; onClose: () =
                 </span>
                 <StatusBadge status={leg.current_status} resource='shipmentleg' />
               </div>
+              {leg.courier && (
+                <p className='text-muted-foreground'>
+                  {[leg.courier.name, leg.courier.phone].filter(Boolean).join(' · ')}
+                </p>
+              )}
               {couriers.data && ['pending', 'assigned'].includes(leg.current_status ?? '') && (
                 <AssignForm leg={leg} couriers={couriers.data} onAssigned={setShipment} />
               )}

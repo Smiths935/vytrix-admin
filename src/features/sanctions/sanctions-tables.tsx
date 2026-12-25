@@ -12,8 +12,12 @@ import type { components } from '@/lib/api/schema';
 type Sanction = components['schemas']['StaffSanction'];
 type Appeal = components['schemas']['StaffAppeal'];
 
-/** `seller` is an untyped object in the API schema. */
-const sellerOf = (row: Sanction | Appeal) => (row.seller as { email?: string }).email ?? '—';
+const sellerOf = ({ seller }: Sanction | Appeal) => (
+  <div>
+    <p>{seller.shops.join(', ') || seller.name}</p>
+    <p className='text-muted-foreground text-xs'>{seller.email}</p>
+  </div>
+);
 
 const SANCTIONS = ['admin', 'sanctions'] as const;
 const APPEALS = ['admin', 'appeals'] as const;

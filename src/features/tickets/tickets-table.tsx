@@ -87,7 +87,9 @@ function TicketDialog({ initial, onClose }: { initial: Ticket; onClose: () => vo
         </DialogHeader>
         <div className='flex flex-wrap items-center gap-2'>
           <StatusBadge status={ticket.current_status} resource='supportticket' />
-          {ticket.order && <OrderButton id={ticket.order.id} label={ticket.order_number} />}
+          {ticket.order && (
+            <OrderButton id={ticket.order.id} label={ticket.order_number ?? undefined} />
+          )}
           {ticket.current_status !== 'resolved' && ticket.assigned_to?.id !== me?.id && (
             <Button size='sm' variant='outline' disabled={busy} onClick={take}>
               {t('take')}

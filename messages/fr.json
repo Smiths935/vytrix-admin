@@ -180,7 +180,8 @@
     "actor": "Auteur",
     "action": "Action",
     "entity": "Objet",
-    "ip": "IP"
+    "ip": "IP",
+    "system": "Automatique"
   },
   "settings": {
     "title": "Paramètres de la plateforme",

@@ -16,7 +16,7 @@ export function AuditTable() {
       cell: (e) =>
         format.dateTime(new Date(e.created_at), { dateStyle: 'short', timeStyle: 'short' })
     },
-    { header: t('actor'), cell: (e) => e.actor_email },
+    { header: t('actor'), cell: (e) => e.actor_email ?? t('system') },
     { header: t('action'), cell: (e) => e.action },
     { header: t('entity'), cell: (e) => `${e.entity}${e.entity_id ? ` · ${e.entity_id}` : ''}` },
     { header: t('ip'), cell: (e) => e.ip || '—' }

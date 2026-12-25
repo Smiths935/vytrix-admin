@@ -180,7 +180,8 @@
     "actor": "Actor",
     "action": "Action",
     "entity": "Target",
-    "ip": "IP"
+    "ip": "IP",
+    "system": "Automatic"
   },
   "settings": {
     "title": "Platform settings",

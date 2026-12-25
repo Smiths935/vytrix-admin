@@ -17,8 +17,7 @@ import { PointsGiftButton } from './points-gift-button';
 
 type User = components['schemas']['User'];
 type Cause = components['schemas']['CauseEnum'];
-/** `seller` is an untyped object in the API schema. */
-type Seller = { status: string; kyc_tier: number; strikes: number } | null;
+type Seller = components['schemas']['UserSeller'];
 
 const KEYS = [['admin', 'users']] as const;
 const CAUSES: Cause[] = ['stock_out', 'missed_deadline', 'claim_lost', 'fraud'];
@@ -48,7 +47,7 @@ function AccountAction({ user }: { user: User }) {
   );
 }
 
-function SellerAction({ user, seller }: { user: User; seller: NonNullable<Seller> }) {
+function SellerAction({ user, seller }: { user: User; seller: Seller }) {
   const t = useTranslations('users');
   const suspend = seller.status === 'active';
   return (
@@ -118,10 +117,10 @@ export function UsersTable() {
     {
       header: t('seller'),
       cell: (u) => {
-        const seller = u.seller as Seller;
+        const seller = u.seller;
         return seller ? (
           <span className='flex items-center gap-2'>
-            <StatusBadge status={seller.status} />
+            <StatusBadge status={seller.status} resource='sellerprofile' />
             <span className='text-muted-foreground text-xs'>
               {on('sanctions')
                 ? t('sellerInfo', { tier: seller.kyc_tier, strikes: seller.strikes })
@@ -140,7 +139,7 @@ export function UsersTable() {
     {
       header: t('actions'),
       cell: (u) => {
-        const seller = u.seller as Seller;
+        const seller = u.seller;
         return (
           <div className='flex flex-wrap gap-2'>
             <WalletButton user={u.id} email={u.email} />

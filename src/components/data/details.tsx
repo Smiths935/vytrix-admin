@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Attachments } from './attachments';
+import { Attachments, type StaffFile } from './attachments';
 
 /** Two-column list of labelled facts, used at the top of the detail dialogs. */
 export function Details({ rows }: { rows: [label: string, value: ReactNode][] }) {
@@ -22,7 +22,7 @@ export interface ThreadMessage {
   date: string;
   staff?: boolean;
   /** Files joined to the message, as sent by the API. */
-  attachments?: unknown;
+  attachments?: StaffFile[];
 }
 
 export function MessageThread({ messages }: { messages: ThreadMessage[] }) {

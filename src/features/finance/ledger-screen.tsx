@@ -15,20 +15,6 @@ import { ApiError, unwrap } from '@/lib/api/page';
 
 const KEY = ['admin', 'ledger'] as const;
 
-/** Untyped object in the API schema (`LedgerSummaryView`). */
-interface Summary {
-  accounts: Record<string, number>;
-  controls: {
-    wallet_gaps: number;
-    unbalanced: number;
-    stuck_escrow: number;
-    points_gaps: number;
-    provider_ok: boolean;
-    /** Missing when the payment provider could not be reached. */
-    provider_gap_xaf?: number;
-  };
-}
-
 const GROUPS = {
   held: [
     'pawapay_wallet',
@@ -92,7 +78,7 @@ export function LedgerScreen() {
   const money = useMoney();
   const { data, isLoading, error, isFetching, refetch } = useQuery({
     queryKey: KEY,
-    queryFn: async () => unwrap(await api.GET('/api/v1/admin/ledger/')) as unknown as Summary
+    queryFn: async () => unwrap(await api.GET('/api/v1/admin/ledger/'))
   });
   if (isLoading) return <p>{tt('loading')}</p>;
   if (!data) {

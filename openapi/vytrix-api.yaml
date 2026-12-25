@@ -1393,8 +1393,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/Dashboard'
           description: ''
   /api/v1/admin/emails/:
     get:
@@ -1991,8 +1990,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/LedgerSummary'
           description: ''
   /api/v1/admin/ledger/align/:
     post:
@@ -2020,8 +2018,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/Adjusted'
           description: ''
   /api/v1/admin/ledger/entries/:
     get:
@@ -2465,8 +2462,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/PayoutRun'
           description: ''
   /api/v1/admin/permissions/:
     get:
@@ -4587,8 +4583,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/WalletState'
           description: ''
     post:
       operationId: admin_users_wallet_create
@@ -5692,8 +5687,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/Earnings'
           description: ''
   /api/v1/courier/failure-reasons/:
     get:
@@ -11073,6 +11067,13 @@ components:
       required:
       - city
       - neighborhood
+    Adjusted:
+      type: object
+      properties:
+        adjusted_xaf:
+          type: integer
+      required:
+      - adjusted_xaf
     Alert:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
@@ -11327,6 +11328,7 @@ components:
           type: string
           format: email
           readOnly: true
+          nullable: true
         action:
           type: string
           maxLength: 60
@@ -12093,8 +12095,8 @@ components:
             $ref: '#/components/schemas/ClaimMessage'
           readOnly: true
         return_request:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/Return'
           nullable: true
           readOnly: true
       required:
@@ -12339,6 +12341,31 @@ components:
             format: uuid
       required:
       - reason
+    Controls:
+      type: object
+      description: 'Nombre d''anomalies par controle ; tout a zero et `provider_ok`
+        : livres sains.'
+      properties:
+        wallet_gaps:
+          type: integer
+        unbalanced:
+          type: integer
+        stuck_escrow:
+          type: integer
+        points_gaps:
+          type: integer
+        provider_ok:
+          type: boolean
+        provider_gap_xaf:
+          type: number
+          format: double
+          description: Absent quand l'agregateur n'a pas repondu.
+      required:
+      - points_gaps
+      - provider_ok
+      - stuck_escrow
+      - unbalanced
+      - wallet_gaps
     Conversation:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
@@ -12517,6 +12544,7 @@ components:
           allOf:
           - $ref: '#/components/schemas/DeliveryPartnerLink'
           readOnly: true
+          nullable: true
       required:
       - current_status
       - home_city
@@ -12582,13 +12610,13 @@ components:
           type: string
           readOnly: true
         pickup:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/LegPickup'
           nullable: true
           readOnly: true
         dropoff:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/LegDropoff'
           nullable: true
           readOnly: true
       required:
@@ -12626,6 +12654,57 @@ components:
         * `pending` - En attente
         * `active` - Actif
         * `suspended` - Suspendu
+    CurrentOffer:
+      type: object
+      description: Prix reduit du moment.
+      properties:
+        kind:
+          $ref: '#/components/schemas/CurrentOfferKindEnum'
+        price_xaf:
+          type: integer
+        normal_price_xaf:
+          type: integer
+          description: Prix a barrer.
+        ends_at:
+          type: string
+          format: date-time
+        stock_left:
+          type: integer
+          nullable: true
+          description: Vente flash seulement.
+        variant:
+          type: string
+          format: uuid
+          nullable: true
+          description: Variante concernee, sinon null.
+      required:
+      - ends_at
+      - kind
+      - normal_price_xaf
+      - price_xaf
+      - stock_left
+      - variant
+    CurrentOfferKindEnum:
+      enum:
+      - promotion
+      - flash_sale
+      type: string
+      description: |-
+        * `promotion` - promotion
+        * `flash_sale` - flash_sale
+    Dashboard:
+      type: object
+      properties:
+        to_do:
+          $ref: '#/components/schemas/ToDo'
+        today:
+          $ref: '#/components/schemas/Today'
+        escrow_xaf:
+          type: integer
+      required:
+      - escrow_xaf
+      - to_do
+      - today
     DecisionRequest:
       type: object
       properties:
@@ -12664,6 +12743,21 @@ components:
           type: string
           format: uuid
           nullable: true
+    DeliveryFailure:
+      type: object
+      properties:
+        reason:
+          type: string
+          nullable: true
+        at:
+          type: string
+          format: date-time
+        details:
+          type: string
+      required:
+      - at
+      - details
+      - reason
     DeliveryFeePaymentEnum:
       enum:
       - in_app
@@ -12822,6 +12916,25 @@ components:
           allOf:
           - $ref: '#/components/schemas/LangEnum'
           default: fr
+    Earnings:
+      type: object
+      properties:
+        today_xaf:
+          type: integer
+        last_7_days_xaf:
+          type: integer
+        total_xaf:
+          type: integer
+        courses:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaidCourse'
+          description: Les 50 dernieres.
+      required:
+      - courses
+      - last_7_days_xaf
+      - today_xaf
+      - total_xaf
     EmailKind:
       type: object
       properties:
@@ -13011,6 +13124,16 @@ components:
           description: Jours a la une ; 0 retire la boutique de la une.
       required:
       - days
+    Features:
+      type: object
+      properties:
+        sanctions:
+          type: boolean
+        points:
+          type: boolean
+      required:
+      - points
+      - sanctions
     FlashSale:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
@@ -13579,6 +13702,38 @@ components:
       required:
       - doc_type
       - media
+    KycField:
+      type: object
+      description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
+      properties:
+        key:
+          type: string
+          maxLength: 40
+          pattern: ^[-a-zA-Z0-9_]+$
+        label_fr:
+          type: string
+          maxLength: 160
+        label_en:
+          type: string
+          maxLength: 160
+        help_text:
+          type: string
+          maxLength: 255
+        kind:
+          $ref: '#/components/schemas/KycFieldAdminKindEnum'
+        required:
+          type: boolean
+        sensitive:
+          type: boolean
+        options: {}
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+      required:
+      - key
+      - kind
+      - label_fr
     KycFieldAdmin:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
@@ -13722,9 +13877,11 @@ components:
         type:
           type: string
           readOnly: true
+          nullable: true
         type_name:
           type: string
           readOnly: true
+          nullable: true
         subject:
           type: string
           maxLength: 32
@@ -13764,6 +13921,14 @@ components:
       - subject
       - type
       - type_name
+    KycTerms:
+      type: object
+      description: Vide pour un type de dossier sans condition chiffree.
+      properties:
+        commission_percent:
+          type: string
+        commission_basis:
+          type: string
     KycType:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
@@ -13789,16 +13954,15 @@ components:
         description:
           type: string
         terms:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/KycTerms'
           readOnly: true
           description: Conditions chiffrees a montrer au candidat avant qu'il envoie
             son dossier.
         requirements:
           type: array
           items:
-            type: object
-            additionalProperties: {}
+            $ref: '#/components/schemas/KycField'
           readOnly: true
           description: Champs demandes, dans l'ordre.
       required:
@@ -13944,6 +14108,7 @@ components:
           type: string
           format: uuid
           readOnly: true
+          nullable: true
         order_id:
           type: string
           format: uuid
@@ -13960,6 +14125,19 @@ components:
       - id
       - owner
       - type
+    LedgerSummary:
+      type: object
+      properties:
+        accounts:
+          type: object
+          additionalProperties:
+            type: integer
+          description: Solde par type de compte.
+        controls:
+          $ref: '#/components/schemas/Controls'
+      required:
+      - accounts
+      - controls
     Leg:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
@@ -13990,6 +14168,45 @@ components:
       - kind
       - seq
       - to_city
+    LegCourier:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        phone:
+          type: string
+          nullable: true
+      required:
+      - id
+      - name
+      - phone
+    LegDropoff:
+      type: object
+      description: |-
+        Un point relais (`pickup_point`, `address`), ou l'adresse de l'acheteur : repere,
+        telephone et position ne sont presents qu'une fois la course prise.
+      properties:
+        pickup_point:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        neighborhood:
+          type: string
+        landmark:
+          type: string
+        phone:
+          type: string
+        lat:
+          type: string
+          nullable: true
+        lng:
+          type: string
+          nullable: true
     LegKindEnum:
       enum:
       - pickup
@@ -14000,6 +14217,23 @@ components:
         * `pickup` - Ramassage
         * `intercity` - Interurbain
         * `last_mile` - Dernier kilometre
+    LegPickup:
+      type: object
+      properties:
+        shop:
+          type: string
+        neighborhood:
+          type: string
+        landmark:
+          type: string
+        phone:
+          type: string
+          nullable: true
+          description: Present une fois la course prise.
+      required:
+      - landmark
+      - neighborhood
+      - shop
     LegStatusEnum:
       enum:
       - pending
@@ -14291,6 +14525,7 @@ components:
           allOf:
           - $ref: '#/components/schemas/Offer'
           readOnly: true
+          nullable: true
         attachments:
           type: array
           items:
@@ -16356,6 +16591,33 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ZoneAdmin'
+    PaidCourse:
+      type: object
+      properties:
+        leg:
+          type: string
+          format: uuid
+        order_number:
+          type: string
+        kind:
+          $ref: '#/components/schemas/LegKindEnum'
+        from_city:
+          type: string
+        to_city:
+          type: string
+        pay_xaf:
+          type: integer
+        completed_at:
+          type: string
+          format: date-time
+      required:
+      - completed_at
+      - from_city
+      - kind
+      - leg
+      - order_number
+      - pay_xaf
+      - to_city
     Partner:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
@@ -17250,6 +17512,32 @@ components:
       required:
       - phone_number
       - provider
+    PayoutCount:
+      type: object
+      properties:
+        current_status:
+          type: string
+        n:
+          type: integer
+        total:
+          type: integer
+      required:
+      - current_status
+      - n
+      - total
+    PayoutRun:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        payouts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayoutCount'
+      required:
+      - date
+      - payouts
     PayoutStatusEnum:
       enum:
       - pending
@@ -17929,8 +18217,8 @@ components:
             type: string
           readOnly: true
         offer:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/CurrentOffer'
           nullable: true
           readOnly: true
           description: Promotion ou vente flash du moment
@@ -18082,8 +18370,8 @@ components:
         price_xaf:
           type: integer
         offer:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/CurrentOffer'
           nullable: true
         tiers:
           type: array
@@ -18898,6 +19186,14 @@ components:
       description: |-
         * `return` - Retour
         * `replacement` - Remplacement
+    ReturnMediaStageEnum:
+      enum:
+      - sent
+      - received
+      type: string
+      description: |-
+        * `sent` - A l'envoi
+        * `received` - A la reception
     ReturnStatusEnum:
       enum:
       - awaiting_shipment
@@ -19163,6 +19459,27 @@ components:
         * `contested` - Contestee
         * `revoked` - Levee
         * `expired` - Expiree
+    SanctionedSeller:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        shops:
+          type: array
+          items:
+            type: string
+          description: Noms des boutiques.
+      required:
+      - email
+      - id
+      - name
+      - shops
     SavedSearch:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
@@ -19457,6 +19774,7 @@ components:
           allOf:
           - $ref: '#/components/schemas/PickupPoint'
           readOnly: true
+          nullable: true
         at_point_since:
           type: string
           format: date-time
@@ -19743,14 +20061,13 @@ components:
           format: date-time
           readOnly: true
         seller:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/SanctionedSeller'
           readOnly: true
         attachments:
           type: array
           items:
-            type: object
-            additionalProperties: {}
+            $ref: '#/components/schemas/StaffMedia'
           readOnly: true
       required:
       - attachments
@@ -19832,8 +20149,8 @@ components:
             $ref: '#/components/schemas/StaffClaimMessage'
           readOnly: true
         return_request:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/StaffReturn'
           nullable: true
           readOnly: true
         order_number:
@@ -19842,8 +20159,7 @@ components:
         evidence:
           type: array
           items:
-            type: object
-            additionalProperties: {}
+            $ref: '#/components/schemas/StaffMedia'
           readOnly: true
       required:
       - created_at
@@ -19876,8 +20192,7 @@ components:
         attachments:
           type: array
           items:
-            type: object
-            additionalProperties: {}
+            $ref: '#/components/schemas/StaffMedia'
           readOnly: true
       required:
       - attachments
@@ -19913,6 +20228,7 @@ components:
         partner_name:
           type: string
           readOnly: true
+          nullable: true
         role:
           $ref: '#/components/schemas/RoleEnum'
         home_city:
@@ -19949,9 +20265,11 @@ components:
         type:
           type: string
           readOnly: true
+          nullable: true
         type_name:
           type: string
           readOnly: true
+          nullable: true
         subject:
           type: string
           maxLength: 32
@@ -20026,8 +20344,8 @@ components:
           minimum: -9223372036854775808
           format: int64
         courier:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/LegCourier'
           nullable: true
           readOnly: true
       required:
@@ -20052,11 +20370,49 @@ components:
           type: array
           items:
             type: string
+        features:
+          allOf:
+          - $ref: '#/components/schemas/Features'
+          description: Fonctions ouvertes par l'administrateur.
       required:
       - email
+      - features
       - id
       - permissions
       - role
+    StaffMedia:
+      type: object
+      description: 'Fichier joint : `file` est l''adresse a appeler (avec le jeton
+        staff) pour le lire.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/MediaKindEnum'
+        mime:
+          type: string
+          maxLength: 100
+        size_bytes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        file:
+          type: string
+          readOnly: true
+        url:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - file
+      - id
+      - kind
+      - mime
+      - size_bytes
+      - url
     StaffMember:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
@@ -20346,8 +20702,7 @@ components:
         media:
           type: array
           items:
-            type: object
-            additionalProperties: {}
+            $ref: '#/components/schemas/StaffReturnMedia'
           readOnly: true
       required:
       - claim
@@ -20357,6 +20712,42 @@ components:
       - order
       - order_number
       - ship_deadline
+    StaffReturnMedia:
+      type: object
+      description: 'Fichier joint : `file` est l''adresse a appeler (avec le jeton
+        staff) pour le lire.'
+      properties:
+        stage:
+          $ref: '#/components/schemas/ReturnMediaStageEnum'
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/MediaKindEnum'
+        mime:
+          type: string
+          maxLength: 100
+        size_bytes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        file:
+          type: string
+          readOnly: true
+        url:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - file
+      - id
+      - kind
+      - mime
+      - size_bytes
+      - stage
+      - url
     StaffSanction:
       type: object
       description: Le vendeur vise, pour que la liste se lise sans seconde requete.
@@ -20386,9 +20777,10 @@ components:
         order_number:
           type: string
           readOnly: true
+          nullable: true
         seller:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/SanctionedSeller'
           readOnly: true
       required:
       - cause
@@ -20417,6 +20809,7 @@ components:
           allOf:
           - $ref: '#/components/schemas/PickupPoint'
           readOnly: true
+          nullable: true
         at_point_since:
           type: string
           format: date-time
@@ -20452,8 +20845,7 @@ components:
         failures:
           type: array
           items:
-            type: object
-            additionalProperties: {}
+            $ref: '#/components/schemas/DeliveryFailure'
           readOnly: true
           description: 'Passages manques : motif et details.'
         proof_file:
@@ -20491,8 +20883,7 @@ components:
         attachments:
           type: array
           items:
-            type: object
-            additionalProperties: {}
+            $ref: '#/components/schemas/StaffMedia'
           readOnly: true
       required:
       - attachments
@@ -20532,6 +20923,7 @@ components:
         order_number:
           type: string
           readOnly: true
+          nullable: true
         user:
           $ref: '#/components/schemas/UserLink'
         user_email:
@@ -20883,6 +21275,53 @@ components:
         * `open` - Ouvert
         * `pending` - En attente de l'utilisateur
         * `resolved` - Resolu
+    ToDo:
+      type: object
+      properties:
+        kyc:
+          type: integer
+        claims:
+          type: integer
+        returns:
+          type: integer
+        shipments:
+          type: integer
+        inspections:
+          type: integer
+        review_reports:
+          type: integer
+        reports:
+          type: integer
+        tickets:
+          type: integer
+        withdrawals:
+          type: integer
+        payouts_unknown:
+          type: integer
+      required:
+      - claims
+      - inspections
+      - kyc
+      - payouts_unknown
+      - reports
+      - returns
+      - review_reports
+      - shipments
+      - tickets
+      - withdrawals
+    Today:
+      type: object
+      properties:
+        orders:
+          type: integer
+        sales_xaf:
+          type: integer
+        refunded:
+          type: integer
+      required:
+      - orders
+      - refunded
+      - sales_xaf
     Token:
       type: object
       properties:
@@ -21028,13 +21467,13 @@ components:
           format: date-time
           readOnly: true
         seller:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/UserSeller'
           nullable: true
           readOnly: true
         courier:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/UserCourier'
           nullable: true
           readOnly: true
       required:
@@ -21043,6 +21482,16 @@ components:
       - email
       - id
       - seller
+    UserCourier:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/CourierStatusEnum'
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+      required:
+      - role
+      - status
     UserLink:
       type: object
       properties:
@@ -21054,6 +21503,19 @@ components:
       required:
       - id
       - full_name
+    UserSeller:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/CourierStatusEnum'
+        kyc_tier:
+          type: integer
+        strikes:
+          type: integer
+      required:
+      - kyc_tier
+      - status
+      - strikes
     UserStatusEnum:
       enum:
       - active
@@ -21141,8 +21603,8 @@ components:
           - $ref: '#/components/schemas/ProductLink'
           nullable: true
         product_summary:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/VideoProduct'
           nullable: true
           readOnly: true
           description: 'Produit lie : titre, prix et promotion du moment (null si
@@ -21218,6 +21680,25 @@ components:
       required:
       - reason
       - remove
+    VideoProduct:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        price_xaf:
+          type: integer
+        offer:
+          allOf:
+          - $ref: '#/components/schemas/CurrentOffer'
+          nullable: true
+      required:
+      - id
+      - offer
+      - price_xaf
+      - title
     VideoStatusEnum:
       enum:
       - published
@@ -21277,6 +21758,26 @@ components:
       - escrow_seller_xaf
       - escrow_xaf
       - status
+    WalletState:
+      type: object
+      properties:
+        balance_xaf:
+          type: integer
+        status:
+          $ref: '#/components/schemas/WalletStateStatusEnum'
+      required:
+      - balance_xaf
+      - status
+    WalletStateStatusEnum:
+      enum:
+      - active
+      - frozen
+      - closed
+      type: string
+      description: |-
+        * `active` - Actif
+        * `frozen` - Gele
+        * `closed` - Clos
     WalletStatusRequest:
       type: object
       properties:

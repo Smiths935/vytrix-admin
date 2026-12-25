@@ -5144,6 +5144,9 @@ export interface components {
       lng?: string | null;
       is_default?: boolean;
     };
+    Adjusted: {
+      adjusted_xaf: number;
+    };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     Alert: {
       /** Format: uuid */
@@ -5260,7 +5263,7 @@ export interface components {
       /** Format: uuid */
       readonly id: string;
       /** Format: email */
-      readonly actor_email: string;
+      readonly actor_email: string | null;
       action: string;
       entity: string;
       /** Format: uuid */
@@ -5584,9 +5587,7 @@ export interface components {
       readonly created_at: string;
       readonly offers: components['schemas']['ClaimOffer'][];
       readonly messages: components['schemas']['ClaimMessage'][];
-      readonly return_request: {
-        [key: string]: unknown;
-      } | null;
+      readonly return_request: components['schemas']['Return'] | null;
     };
     ClaimBodyRequest: {
       body: string;
@@ -5706,6 +5707,19 @@ export interface components {
       reason: string;
       media?: string[];
     };
+    /** @description Nombre d'anomalies par controle ; tout a zero et `provider_ok` : livres sains. */
+    Controls: {
+      wallet_gaps: number;
+      unbalanced: number;
+      stuck_escrow: number;
+      points_gaps: number;
+      provider_ok: boolean;
+      /**
+       * Format: double
+       * @description Absent quand l'agregateur n'a pas repondu.
+       */
+      provider_gap_xaf?: number;
+    };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     Conversation: {
       /** Format: uuid */
@@ -5774,7 +5788,7 @@ export interface components {
       role: components['schemas']['RoleEnum'];
       home_city: components['schemas']['CityLink'];
       readonly current_status: components['schemas']['CourierStatusEnum'];
-      readonly partner: components['schemas']['DeliveryPartnerLink'];
+      readonly partner: components['schemas']['DeliveryPartnerLink'] | null;
     };
     CourierActivateRequest: {
       /** Format: uuid */
@@ -5799,12 +5813,8 @@ export interface components {
       readonly order_number: string;
       readonly shipment: components['schemas']['ShipmentLink'];
       readonly shipment_status: string;
-      readonly pickup: {
-        [key: string]: unknown;
-      } | null;
-      readonly dropoff: {
-        [key: string]: unknown;
-      } | null;
+      readonly pickup: components['schemas']['LegPickup'] | null;
+      readonly dropoff: components['schemas']['LegDropoff'] | null;
     };
     CourierProfileLink: {
       /** Format: uuid */
@@ -5819,6 +5829,33 @@ export interface components {
      * @enum {string}
      */
     CourierStatusEnum: 'pending' | 'active' | 'suspended';
+    /** @description Prix reduit du moment. */
+    CurrentOffer: {
+      kind: components['schemas']['CurrentOfferKindEnum'];
+      price_xaf: number;
+      /** @description Prix a barrer. */
+      normal_price_xaf: number;
+      /** Format: date-time */
+      ends_at: string;
+      /** @description Vente flash seulement. */
+      stock_left: number | null;
+      /**
+       * Format: uuid
+       * @description Variante concernee, sinon null.
+       */
+      variant: string | null;
+    };
+    /**
+     * @description * `promotion` - promotion
+     *     * `flash_sale` - flash_sale
+     * @enum {string}
+     */
+    CurrentOfferKindEnum: 'promotion' | 'flash_sale';
+    Dashboard: {
+      to_do: components['schemas']['ToDo'];
+      today: components['schemas']['Today'];
+      escrow_xaf: number;
+    };
     DecisionRequest: {
       outcome: components['schemas']['ClaimOutcomeEnum'];
       /** @default 0 */
@@ -5834,6 +5871,12 @@ export interface components {
       qr?: string;
       /** Format: uuid */
       photo?: string | null;
+    };
+    DeliveryFailure: {
+      reason: string | null;
+      /** Format: date-time */
+      at: string;
+      details: string;
     };
     /**
      * @description * `in_app` - Dans l'application
@@ -5918,6 +5961,13 @@ export interface components {
       /** @default fr */
       lang: components['schemas']['LangEnum'];
     };
+    Earnings: {
+      today_xaf: number;
+      last_7_days_xaf: number;
+      total_xaf: number;
+      /** @description Les 50 dernieres. */
+      courses: components['schemas']['PaidCourse'][];
+    };
     EmailKind: {
       code: string;
       label: string;
@@ -5990,6 +6040,10 @@ export interface components {
     FeatureShopRequest: {
       /** @description Jours a la une ; 0 retire la boutique de la une. */
       days: number;
+    };
+    Features: {
+      sanctions: boolean;
+      points: boolean;
     };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     FlashSale: {
@@ -6234,6 +6288,18 @@ export interface components {
       media: string;
     };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
+    KycField: {
+      key: string;
+      label_fr: string;
+      label_en?: string;
+      help_text?: string;
+      kind: components['schemas']['KycFieldAdminKindEnum'];
+      required?: boolean;
+      sensitive?: boolean;
+      options?: unknown;
+      sort_order?: number;
+    };
+    /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     KycFieldAdmin: {
       /** Format: uuid */
       readonly id: string;
@@ -6297,8 +6363,8 @@ export interface components {
     KycSubmission: {
       /** Format: uuid */
       readonly id: string;
-      readonly type: string;
-      readonly type_name: string;
+      readonly type: string | null;
+      readonly type_name: string | null;
       subject: string;
       tier_requested?: number | null;
       current_status?: components['schemas']['KycStatusEnum'];
@@ -6310,6 +6376,11 @@ export interface components {
       readonly documents: components['schemas']['KycDocument'][];
       readonly answers: components['schemas']['KycAnswer'][];
     };
+    /** @description Vide pour un type de dossier sans condition chiffree. */
+    KycTerms: {
+      commission_percent?: string;
+      commission_basis?: string;
+    };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     KycType: {
       code: string;
@@ -6319,13 +6390,9 @@ export interface components {
       name_en?: string;
       description?: string;
       /** @description Conditions chiffrees a montrer au candidat avant qu'il envoie son dossier. */
-      readonly terms: {
-        [key: string]: unknown;
-      };
+      readonly terms: components['schemas']['KycTerms'];
       /** @description Champs demandes, dans l'ordre. */
-      readonly requirements: {
-        [key: string]: unknown;
-      }[];
+      readonly requirements: components['schemas']['KycField'][];
     };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     KycTypeAdmin: {
@@ -6380,11 +6447,18 @@ export interface components {
       description?: string;
       readonly account_kind: string;
       /** Format: uuid */
-      readonly owner: string;
+      readonly owner: string | null;
       /** Format: uuid */
       order_id?: string | null;
       /** Format: int64 */
       amount_xaf: number;
+    };
+    LedgerSummary: {
+      /** @description Solde par type de compte. */
+      accounts: {
+        [key: string]: number;
+      };
+      controls: components['schemas']['Controls'];
     };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     Leg: {
@@ -6396,6 +6470,26 @@ export interface components {
       readonly from_city: components['schemas']['CityLink'];
       readonly to_city: components['schemas']['CityLink'];
     };
+    LegCourier: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      phone: string | null;
+    };
+    /**
+     * @description Un point relais (`pickup_point`, `address`), ou l'adresse de l'acheteur : repere,
+     *     telephone et position ne sont presents qu'une fois la course prise.
+     */
+    LegDropoff: {
+      pickup_point?: string;
+      address?: string;
+      city?: string;
+      neighborhood?: string;
+      landmark?: string;
+      phone?: string;
+      lat?: string | null;
+      lng?: string | null;
+    };
     /**
      * @description * `pickup` - Ramassage
      *     * `intercity` - Interurbain
@@ -6403,6 +6497,13 @@ export interface components {
      * @enum {string}
      */
     LegKindEnum: 'pickup' | 'intercity' | 'last_mile';
+    LegPickup: {
+      shop: string;
+      neighborhood: string;
+      landmark: string;
+      /** @description Present une fois la course prise. */
+      phone?: string | null;
+    };
     /**
      * @description * `pending` - En attente
      *     * `assigned` - Assigne
@@ -6534,7 +6635,7 @@ export interface components {
       readonly id: string;
       readonly mine: boolean;
       body?: string;
-      readonly offer: components['schemas']['Offer'];
+      readonly offer: components['schemas']['Offer'] | null;
       readonly attachments: string[];
       /** Format: date-time */
       read_at?: string | null;
@@ -7723,6 +7824,17 @@ export interface components {
       previous?: string | null;
       results: components['schemas']['ZoneAdmin'][];
     };
+    PaidCourse: {
+      /** Format: uuid */
+      leg: string;
+      order_number: string;
+      kind: components['schemas']['LegKindEnum'];
+      from_city: string;
+      to_city: string;
+      pay_xaf: number;
+      /** Format: date-time */
+      completed_at: string;
+    };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     Partner: {
       /** Format: uuid */
@@ -8127,6 +8239,16 @@ export interface components {
       provider: components['schemas']['Provider6a7Enum'];
       phone_number: string;
     };
+    PayoutCount: {
+      current_status: string;
+      n: number;
+      total: number;
+    };
+    PayoutRun: {
+      /** Format: date */
+      date: string;
+      payouts: components['schemas']['PayoutCount'][];
+    };
     /**
      * @description * `pending` - En attente
      *     * `processing` - En cours
@@ -8409,9 +8531,7 @@ export interface components {
       readonly variants: components['schemas']['Variant'][];
       readonly photos: string[];
       /** @description Promotion ou vente flash du moment */
-      readonly offer: {
-        [key: string]: unknown;
-      } | null;
+      readonly offer: components['schemas']['CurrentOffer'] | null;
       readonly sponsored: boolean;
       /** Format: decimal */
       readonly rating_avg: string | null;
@@ -8460,9 +8580,7 @@ export interface components {
     };
     ProductPrices: {
       price_xaf: number;
-      offer: {
-        [key: string]: unknown;
-      } | null;
+      offer: components['schemas']['CurrentOffer'] | null;
       tiers: components['schemas']['PriceTier'][];
       packagings: components['schemas']['Packaging'][];
     };
@@ -8821,6 +8939,12 @@ export interface components {
      */
     ReturnKindEnum: 'return' | 'replacement';
     /**
+     * @description * `sent` - A l'envoi
+     *     * `received` - A la reception
+     * @enum {string}
+     */
+    ReturnMediaStageEnum: 'sent' | 'received';
+    /**
      * @description * `awaiting_shipment` - A expedier
      *     * `shipped` - Expedie
      *     * `completed` - Recu conforme
@@ -8940,6 +9064,15 @@ export interface components {
      * @enum {string}
      */
     SanctionStatusEnum: 'active' | 'contested' | 'revoked' | 'expired';
+    SanctionedSeller: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** Format: email */
+      email: string;
+      /** @description Noms des boutiques. */
+      shops: string[];
+    };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     SavedSearch: {
       /** Format: uuid */
@@ -9057,7 +9190,7 @@ export interface components {
       current_status?: components['schemas']['ShipmentStatusEnum'];
       /** Format: date-time */
       ready_at?: string | null;
-      readonly pickup_point: components['schemas']['PickupPoint'];
+      readonly pickup_point: components['schemas']['PickupPoint'] | null;
       /** Format: date-time */
       at_point_since?: string | null;
       /** Format: date-time */
@@ -9189,12 +9322,8 @@ export interface components {
       current_status?: components['schemas']['AppealStatusEnum'];
       /** Format: date-time */
       readonly created_at: string;
-      readonly seller: {
-        [key: string]: unknown;
-      };
-      readonly attachments: {
-        [key: string]: unknown;
-      }[];
+      readonly seller: components['schemas']['SanctionedSeller'];
+      readonly attachments: components['schemas']['StaffMedia'][];
     };
     StaffAssignRequest: {
       /** Format: email */
@@ -9225,13 +9354,9 @@ export interface components {
       readonly created_at: string;
       readonly offers: components['schemas']['ClaimOffer'][];
       readonly messages: components['schemas']['StaffClaimMessage'][];
-      readonly return_request: {
-        [key: string]: unknown;
-      } | null;
+      readonly return_request: components['schemas']['StaffReturn'] | null;
       readonly order_number: string;
-      readonly evidence: {
-        [key: string]: unknown;
-      }[];
+      readonly evidence: components['schemas']['StaffMedia'][];
     };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     StaffClaimMessage: {
@@ -9241,9 +9366,7 @@ export interface components {
       body: string;
       /** Format: date-time */
       readonly created_at: string;
-      readonly attachments: {
-        [key: string]: unknown;
-      }[];
+      readonly attachments: components['schemas']['StaffMedia'][];
     };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     StaffCourier: {
@@ -9258,7 +9381,7 @@ export interface components {
       readonly email: string;
       readonly phone: string;
       partner?: components['schemas']['DeliveryPartnerLink'] | null;
-      readonly partner_name: string;
+      readonly partner_name: string | null;
       role: components['schemas']['RoleEnum'];
       home_city: components['schemas']['CityLink'];
       readonly home_city_name: string;
@@ -9271,8 +9394,8 @@ export interface components {
       readonly user_email: string;
       /** Format: uuid */
       readonly id: string;
-      readonly type: string;
-      readonly type_name: string;
+      readonly type: string | null;
+      readonly type_name: string | null;
       subject: string;
       tier_requested?: number | null;
       /** @default submitted */
@@ -9296,9 +9419,7 @@ export interface components {
       readonly to_city: components['schemas']['CityLink'];
       /** Format: int64 */
       pay_xaf?: number;
-      readonly courier: {
-        [key: string]: unknown;
-      } | null;
+      readonly courier: components['schemas']['LegCourier'] | null;
     };
     StaffMe: {
       /** Format: uuid */
@@ -9307,6 +9428,19 @@ export interface components {
       email: string;
       role: string;
       permissions: string[];
+      /** @description Fonctions ouvertes par l'administrateur. */
+      features: components['schemas']['Features'];
+    };
+    /** @description Fichier joint : `file` est l'adresse a appeler (avec le jeton staff) pour le lire. */
+    StaffMedia: {
+      /** Format: uuid */
+      readonly id: string;
+      kind: components['schemas']['MediaKindEnum'];
+      mime: string;
+      /** Format: int64 */
+      size_bytes: number;
+      readonly file: string;
+      readonly url: string | null;
     };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     StaffMember: {
@@ -9423,9 +9557,19 @@ export interface components {
       claim: components['schemas']['ClaimLink'];
       readonly order: components['schemas']['OrderLink'];
       readonly order_number: string;
-      readonly media: {
-        [key: string]: unknown;
-      }[];
+      readonly media: components['schemas']['StaffReturnMedia'][];
+    };
+    /** @description Fichier joint : `file` est l'adresse a appeler (avec le jeton staff) pour le lire. */
+    StaffReturnMedia: {
+      stage: components['schemas']['ReturnMediaStageEnum'];
+      /** Format: uuid */
+      readonly id: string;
+      kind: components['schemas']['MediaKindEnum'];
+      mime: string;
+      /** Format: int64 */
+      size_bytes: number;
+      readonly file: string;
+      readonly url: string | null;
     };
     /** @description Le vendeur vise, pour que la liste se lise sans seconde requete. */
     StaffSanction: {
@@ -9439,10 +9583,8 @@ export interface components {
       readonly created_at: string;
       /** Format: date-time */
       expires_at?: string | null;
-      readonly order_number: string;
-      readonly seller: {
-        [key: string]: unknown;
-      };
+      readonly order_number: string | null;
+      readonly seller: components['schemas']['SanctionedSeller'];
     };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     StaffShipment: {
@@ -9452,7 +9594,7 @@ export interface components {
       current_status?: components['schemas']['ShipmentStatusEnum'];
       /** Format: date-time */
       ready_at?: string | null;
-      readonly pickup_point: components['schemas']['PickupPoint'];
+      readonly pickup_point: components['schemas']['PickupPoint'] | null;
       /** Format: date-time */
       at_point_since?: string | null;
       /** Format: date-time */
@@ -9465,9 +9607,7 @@ export interface components {
       readonly buyer_email: string;
       failed_attempts?: number;
       /** @description Passages manques : motif et details. */
-      readonly failures: {
-        [key: string]: unknown;
-      }[];
+      readonly failures: components['schemas']['DeliveryFailure'][];
       /** @description Photo de preuve de livraison. */
       readonly proof_file: string | null;
     };
@@ -9479,9 +9619,7 @@ export interface components {
       body: string;
       /** Format: date-time */
       readonly created_at: string;
-      readonly attachments: {
-        [key: string]: unknown;
-      }[];
+      readonly attachments: components['schemas']['StaffMedia'][];
     };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     StaffTicket: {
@@ -9494,7 +9632,7 @@ export interface components {
       /** Format: date-time */
       readonly created_at: string;
       readonly messages: components['schemas']['StaffSupportMessage'][];
-      readonly order_number: string;
+      readonly order_number: string | null;
       user: components['schemas']['UserLink'];
       /** Format: email */
       readonly user_email: string;
@@ -9641,6 +9779,23 @@ export interface components {
      * @enum {string}
      */
     TicketStatusEnum: 'open' | 'pending' | 'resolved';
+    ToDo: {
+      kyc: number;
+      claims: number;
+      returns: number;
+      shipments: number;
+      inspections: number;
+      review_reports: number;
+      reports: number;
+      tickets: number;
+      withdrawals: number;
+      payouts_unknown: number;
+    };
+    Today: {
+      orders: number;
+      sales_xaf: number;
+      refunded: number;
+    };
     Token: {
       token: string;
     };
@@ -9711,17 +9866,22 @@ export interface components {
       current_status?: components['schemas']['UserStatusEnum'];
       /** Format: date-time */
       readonly created_at: string;
-      readonly seller: {
-        [key: string]: unknown;
-      } | null;
-      readonly courier: {
-        [key: string]: unknown;
-      } | null;
+      readonly seller: components['schemas']['UserSeller'] | null;
+      readonly courier: components['schemas']['UserCourier'] | null;
+    };
+    UserCourier: {
+      status: components['schemas']['CourierStatusEnum'];
+      role: components['schemas']['RoleEnum'];
     };
     UserLink: {
       /** Format: uuid */
       id: string;
       full_name: string;
+    };
+    UserSeller: {
+      status: components['schemas']['CourierStatusEnum'];
+      kyc_tier: number;
+      strikes: number;
     };
     /**
      * @description * `active` - Actif
@@ -9761,9 +9921,7 @@ export interface components {
       readonly shop_name: string;
       product?: components['schemas']['ProductLink'] | null;
       /** @description Produit lie : titre, prix et promotion du moment (null si aucun produit). */
-      readonly product_summary: {
-        [key: string]: unknown;
-      } | null;
+      readonly product_summary: components['schemas']['VideoProduct'] | null;
       caption?: string;
       like_count?: number;
       view_count?: number;
@@ -9788,6 +9946,13 @@ export interface components {
     VideoModerationRequest: {
       reason: string;
       remove: boolean;
+    };
+    VideoProduct: {
+      /** Format: uuid */
+      id: string;
+      title: string;
+      price_xaf: number;
+      offer: components['schemas']['CurrentOffer'] | null;
     };
     /**
      * @description * `published` - Publiee
@@ -9820,6 +9985,17 @@ export interface components {
       /** @description Somme des deux. */
       readonly escrow_xaf: number;
     };
+    WalletState: {
+      balance_xaf: number;
+      status: components['schemas']['WalletStateStatusEnum'];
+    };
+    /**
+     * @description * `active` - Actif
+     *     * `frozen` - Gele
+     *     * `closed` - Clos
+     * @enum {string}
+     */
+    WalletStateStatusEnum: 'active' | 'frozen' | 'closed';
     WalletStatusRequest: {
       reason: string;
       status: components['schemas']['WalletStatusStatusEnum'];
@@ -11141,9 +11317,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
+          'application/json': components['schemas']['Dashboard'];
         };
       };
     };
@@ -11658,9 +11832,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
+          'application/json': components['schemas']['LedgerSummary'];
         };
       };
     };
@@ -11685,9 +11857,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
+          'application/json': components['schemas']['Adjusted'];
         };
       };
     };
@@ -12059,9 +12229,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
+          'application/json': components['schemas']['PayoutRun'];
         };
       };
     };
@@ -13884,9 +14052,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
+          'application/json': components['schemas']['WalletState'];
         };
       };
     };
@@ -14890,9 +15056,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': {
-            [key: string]: unknown;
-          };
+          'application/json': components['schemas']['Earnings'];
         };
       };
     };

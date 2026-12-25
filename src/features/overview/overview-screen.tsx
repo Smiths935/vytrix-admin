@@ -8,13 +8,6 @@ import { useMoney } from '@/hooks/use-money';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 
-/** Untyped object in the API schema (`DashboardView`). */
-interface Dashboard {
-  to_do: Record<string, number>;
-  today: { orders: number; sales_xaf: number; refunded: number };
-  escrow_xaf: number;
-}
-
 /** Queues with a screen, and the permission needed to work on them. */
 const TODO = [
   { key: 'kyc', url: '/dashboard/kyc', permission: 'kyc.review' },
@@ -36,7 +29,7 @@ export function OverviewScreen() {
   const money = useMoney();
   const { data, isLoading, isError } = useQuery({
     queryKey: ['admin', 'dashboard'],
-    queryFn: async () => unwrap(await api.GET('/api/v1/admin/dashboard/')) as unknown as Dashboard
+    queryFn: async () => unwrap(await api.GET('/api/v1/admin/dashboard/'))
   });
   if (isLoading) return <p>{tt('loading')}</p>;
   if (isError || !data) return <p className='text-destructive'>{tt('error')}</p>;

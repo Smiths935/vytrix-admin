@@ -127,7 +127,7 @@ export function KycTable() {
         format.dateTime(new Date(k.created_at), { dateStyle: 'short', timeStyle: 'short' })
     },
     { header: t('email'), cell: (k) => k.user_email },
-    { header: t('subject'), cell: (k) => k.type_name },
+    { header: t('subject'), cell: (k) => k.type_name ?? '—' },
     { header: t('tierHeader'), cell: (k) => k.tier_requested ?? '—' },
     { header: t('documentsHeader'), cell: (k) => k.documents.length },
     {
