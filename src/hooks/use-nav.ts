@@ -1,23 +1,26 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import { staffMeQuery } from '@/features/auth/api';
+import { useCan } from '@/hooks/use-can';
+import { useFeatures } from '@/hooks/use-features';
 import type { NavItem, NavGroup } from '@/types';
 
-function filterItems(items: NavItem[], allowed: Set<string> | null): NavItem[] {
+type Allowed = (access: NavItem['access']) => boolean;
+
+function filterItems(items: NavItem[], allowed: Allowed): NavItem[] {
   return items
-    .filter((item) => {
-      const code = item.access?.permission;
-      // While permissions load (or on error) only items without a requirement show.
-      return !code || (allowed?.has(code) ?? false);
-    })
+    .filter((item) => allowed(item.access))
     .map((item) => (item.items ? { ...item, items: filterItems(item.items, allowed) } : item));
 }
 
-/** Menu items hidden unless the staff role holds `access.permission` (Django stays the real guard). */
-function useAllowed() {
-  const { data } = useQuery(staffMeQuery);
-  return data ? new Set(data.permissions) : null;
+/**
+ * Menu items hidden unless the staff role holds `access.permission` and `access.feature` is on
+ * (Django stays the real guard). While both load, only items without a requirement show.
+ */
+function useAllowed(): Allowed {
+  const can = useCan();
+  const on = useFeatures();
+  return (access) =>
+    (!access?.permission || can(access.permission)) && (!access?.feature || on(access.feature));
 }
 
 export function useFilteredNavItems(items: NavItem[]) {

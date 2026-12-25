@@ -17,6 +17,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useCan } from '@/hooks/use-can';
+import { useStatusOptions } from '@/hooks/use-status';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
@@ -106,7 +107,7 @@ function ReviewDialog({ item, onClose }: { item: Submission; onClose: () => void
           </>
         ) : (
           <p>
-            <StatusBadge status={item.current_status} /> {item.reason}
+            <StatusBadge status={item.current_status} resource='kycsubmission' /> {item.reason}
           </p>
         )}
       </DialogContent>
@@ -116,7 +117,6 @@ function ReviewDialog({ item, onClose }: { item: Submission; onClose: () => void
 
 export function KycTable() {
   const t = useTranslations('kyc');
-  const ts = useTranslations('status');
   const [current, setCurrent] = useState<Submission | null>(null);
 
   const format = useFormatter();
@@ -130,7 +130,10 @@ export function KycTable() {
     { header: t('subject'), cell: (k) => k.type_name },
     { header: t('tierHeader'), cell: (k) => k.tier_requested ?? '—' },
     { header: t('documentsHeader'), cell: (k) => k.documents.length },
-    { header: t('status'), cell: (k) => <StatusBadge status={k.current_status} /> },
+    {
+      header: t('status'),
+      cell: (k) => <StatusBadge status={k.current_status} resource='kycsubmission' />
+    },
     {
       header: t('actions'),
       cell: (k) => (
@@ -152,7 +155,7 @@ export function KycTable() {
             name: 'status',
             label: t('status'),
             initial: 'submitted',
-            options: STATUSES.map((value) => ({ value, label: ts(value) }))
+            options: useStatusOptions('kycsubmission', STATUSES)
           },
           {
             name: 'subject',

@@ -4,18 +4,29 @@ import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ActionDialog, useStaffAction } from '@/components/data/action-dialog';
 import { ResourceTable, type Column } from '@/components/data/resource-table';
+import { FileViewer } from '@/components/data/file-viewer';
 import { StatusBadge } from '@/components/data/status-badge';
+import { StatusHistory } from '@/components/data/status-history';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { ORDER_KEYS, OrderButton } from '@/features/orders/order-dialog';
 import { useCan } from '@/hooks/use-can';
+import { useStatusOptions } from '@/hooks/use-status';
 import { api } from '@/lib/api/client';
 import { unwrap, type ListQuery } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
 
-type Shipment = components['schemas']['Shipment'];
-type Leg = components['schemas']['Leg'];
+type Shipment = components['schemas']['StaffShipment'];
+type Leg = components['schemas']['StaffLeg'];
+/** Failed delivery attempt; untyped in the API schema. */
+type Failure = { reason: string; at: string; details: string };
 type Courier = components['schemas']['StaffCourier'];
 
 const STATUSES = [
@@ -117,6 +128,9 @@ function ShipmentDialog({ initial, onClose }: { initial: Shipment; onClose: () =
   const format = useFormatter();
   const can = useCan();
   const [shipment, setShipment] = useState(initial);
+  const failures = shipment.failures as unknown as Failure[];
+  const date = (iso: string) =>
+    format.dateTime(new Date(iso), { dateStyle: 'short', timeStyle: 'short' });
   const couriers = useQuery({
     queryKey: ['admin', 'couriers', 'active'],
     enabled: can('courier.manage'),
@@ -130,10 +144,13 @@ function ShipmentDialog({ initial, onClose }: { initial: Shipment; onClose: () =
     <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent className='max-h-[90dvh] overflow-y-auto sm:max-w-2xl'>
         <DialogHeader>
-          <DialogTitle>{t('dialogTitle')}</DialogTitle>
+          <DialogTitle>{t('shipmentTitle', { number: shipment.order_number })}</DialogTitle>
+          <DialogDescription>
+            {shipment.shop_name} → {shipment.buyer_email}
+          </DialogDescription>
         </DialogHeader>
         <div className='flex flex-wrap items-center gap-2'>
-          <StatusBadge status={shipment.current_status} />
+          <StatusBadge status={shipment.current_status} resource='shipment' />
           <OrderButton id={shipment.order.id} label={t('openOrder')} />
           {shipment.current_status === 'failed' && (
             <>
@@ -142,6 +159,19 @@ function ShipmentDialog({ initial, onClose }: { initial: Shipment; onClose: () =
             </>
           )}
         </div>
+        {failures.length > 0 && (
+          <>
+            <h3 className='font-medium'>{t('failures')}</h3>
+            <ul className='grid gap-1'>
+              {failures.map((f) => (
+                <li key={f.at}>
+                  {date(f.at)} · {[f.reason, f.details].filter(Boolean).join(' · ') || '—'}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {shipment.proof_file && <FileViewer name={t('proof')} path={shipment.proof_file} />}
         <h3 className='font-medium'>{t('legs')}</h3>
         <ol className='grid gap-2'>
           {shipment.legs.map((leg) => (
@@ -151,7 +181,7 @@ function ShipmentDialog({ initial, onClose }: { initial: Shipment; onClose: () =
                   {t(`kinds.${leg.kind}`)} · {leg.from_city.name}
                   {leg.to_city.id !== leg.from_city.id && ` → ${leg.to_city.name}`}
                 </span>
-                <StatusBadge status={leg.current_status} />
+                <StatusBadge status={leg.current_status} resource='shipmentleg' />
               </div>
               {couriers.data && ['pending', 'assigned'].includes(leg.current_status ?? '') && (
                 <AssignForm leg={leg} couriers={couriers.data} onAssigned={setShipment} />
@@ -166,14 +196,12 @@ function ShipmentDialog({ initial, onClose }: { initial: Shipment; onClose: () =
             .filter((e) => e.type !== 'position')
             .map((e) => (
               <li key={`${e.type}-${e.created_at}`}>
-                {format.dateTime(new Date(e.created_at), {
-                  dateStyle: 'short',
-                  timeStyle: 'short'
-                })}{' '}
-                · {t.has(`eventTypes.${e.type}`) ? t(`eventTypes.${e.type}`) : e.type}
+                {date(e.created_at)} ·{' '}
+                {t.has(`eventTypes.${e.type}`) ? t(`eventTypes.${e.type}`) : e.type}
               </li>
             ))}
         </ul>
+        <StatusHistory resource='shipment' id={shipment.id} />
       </DialogContent>
     </Dialog>
   );
@@ -181,9 +209,10 @@ function ShipmentDialog({ initial, onClose }: { initial: Shipment; onClose: () =
 
 export function ShipmentsTable() {
   const t = useTranslations('shipments');
-  const ts = useTranslations('status');
   const [current, setCurrent] = useState<Shipment | null>(null);
   const columns: Column<Shipment>[] = [
+    { header: t('order'), cell: (s) => s.order_number },
+    { header: t('shop'), cell: (s) => s.shop_name },
     {
       header: t('route'),
       cell: (s) => {
@@ -200,7 +229,10 @@ export function ShipmentsTable() {
           : s.legs.filter((leg) => leg.current_status === 'pending').length
     },
     { header: t('ready'), cell: (s) => (s.ready_at ? t('yes') : t('no')) },
-    { header: t('status'), cell: (s) => <StatusBadge status={s.current_status} /> },
+    {
+      header: t('status'),
+      cell: (s) => <StatusBadge status={s.current_status} resource='shipment' />
+    },
     {
       header: t('actions'),
       cell: (s) => (
@@ -223,7 +255,7 @@ export function ShipmentsTable() {
           {
             name: 'status',
             label: t('status'),
-            options: STATUSES.map((value) => ({ value, label: ts(value) }))
+            options: useStatusOptions('shipment', STATUSES)
           }
         ]}
         fetchPage={async (query) =>

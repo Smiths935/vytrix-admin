@@ -42,7 +42,10 @@
     "PromoCodes": "Codes promo",
     "Campaigns": "Campagnes",
     "Moderation": "Signalements et vidéos",
-    "Emails": "E-mails"
+    "Emails": "E-mails",
+    "Geography": "Pays et villes",
+    "Applications": "Types de candidature",
+    "Statuses": "Libellés des statuts"
   },
   "common": {
     "language": "Langue",
@@ -129,7 +132,8 @@
     "sanctionHelp": "Première sanction : avertissement. Récidive : suspension automatique de la vente.",
     "givePoints": "Offrir des points",
     "givePointsHelp": "Geste commercial en points de fidélité, jamais en argent.",
-    "points": "Nombre de points"
+    "points": "Nombre de points",
+    "sellerTier": "palier {tier}"
   },
   "staff": {
     "title": "Équipe",
@@ -201,7 +205,10 @@
     "cancel": "Annuler",
     "confirm": "Confirmer",
     "done": "Action enregistrée.",
-    "error": "Action impossible. Réessayez."
+    "error": "Action impossible. Réessayez.",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer « {name} » ?",
+    "deleteHelp": "C'est définitif. Un élément déjà utilisé ne peut pas être supprimé : désactivez-le."
   },
   "status": {
     "active": "Actif",
@@ -269,7 +276,30 @@
     "scheduled": "Programmé",
     "done": "Terminé",
     "sending": "Envoi en cours",
-    "sent": "Envoyée"
+    "sent": "Envoyée",
+    "leading": "En tête",
+    "outbid": "Surenchérie",
+    "won": "Gagnée",
+    "used": "Utilisé",
+    "locked": "Bloqué",
+    "replaced": "Remplacé",
+    "live": "En cours",
+    "ended": "Terminé",
+    "left": "Parti",
+    "ordered": "Commandé",
+    "countered": "Contre-proposition",
+    "building": "En préparation",
+    "reconciled": "Rapproché",
+    "signed_up": "Inscrit",
+    "rewarded": "Récompensé",
+    "converted": "Transformée en commande",
+    "released": "Libérée",
+    "grace": "Délai de grâce",
+    "checkout_paid": "Payé",
+    "groupbuyjoin_paid": "Payée",
+    "groupbuy_open": "En cours",
+    "auction_open": "En cours",
+    "reviewreport_upheld": "Avis masqué"
   },
   "kyc": {
     "title": "Vérification d'identité",
@@ -286,9 +316,6 @@
     "reviewTitle": "Dossier de {email}",
     "traced": "Chaque ouverture de pièce est inscrite au journal d'audit.",
     "noDocumentAccess": "Votre rôle ne permet pas d'ouvrir les pièces d'identité.",
-    "open": "Afficher",
-    "openError": "Impossible d'ouvrir cette pièce.",
-    "unsupported": "Format non affichable.",
     "reason": "Motif (obligatoire pour refuser ou redemander)",
     "approve": "Approuver",
     "reject": "Refuser",
@@ -367,7 +394,10 @@
       "missed_deadline": "Délai d'expédition dépassé",
       "claim_lost": "Réclamation perdue",
       "fraud": "Fraude"
-    }
+    },
+    "seller": "Vendeur",
+    "order": "Commande",
+    "frozen": "Les sanctions sont gelées pour le moment. Elles se réactivent dans les paramètres de la plateforme."
   },
   "orders": {
     "title": "Commandes",
@@ -419,7 +449,6 @@
     "actions": "Actions",
     "open": "Ouvrir",
     "openOrder": "Voir la commande",
-    "dialogTitle": "Expédition",
     "legs": "Trajets",
     "events": "Historique",
     "courier": "Livreur",
@@ -447,7 +476,12 @@
       "last_mile_started": "En livraison",
       "point_drop_off": "Déposé au point relais",
       "point_collect": "Retiré au point relais"
-    }
+    },
+    "shipmentTitle": "Expédition · commande {number}",
+    "order": "Commande",
+    "shop": "Boutique",
+    "failures": "Échecs de livraison",
+    "proof": "Preuve de livraison"
   },
   "claims": {
     "title": "Réclamations et retours",
@@ -460,7 +494,6 @@
     "actions": "Actions",
     "open": "Ouvrir",
     "openOrder": "Voir la commande",
-    "dialogTitle": "Réclamation",
     "offers": "Propositions du vendeur",
     "messages": "Échanges",
     "decision": "Décision de Vytrix",
@@ -498,7 +531,13 @@
       "buyer": "Acheteur",
       "seller": "Vendeur",
       "staff": "Vytrix"
-    }
+    },
+    "claimTitle": "Réclamation · commande {number}",
+    "returnTitle": "Retour · commande {number}",
+    "order": "Commande",
+    "evidence": "Preuves de l'acheteur",
+    "returnPhotos": "Photos du retour",
+    "noPhotos": "Aucune photo pour ce retour."
   },
   "tickets": {
     "title": "Support",
@@ -511,7 +550,6 @@
     "actions": "Actions",
     "search": "Chercher un sujet ou un e-mail",
     "open": "Ouvrir",
-    "openOrder": "Voir la commande",
     "resolve": "Marquer comme résolu",
     "reply": "Votre réponse",
     "send": "Envoyer",
@@ -519,15 +557,16 @@
       "user": "Utilisateur",
       "staff": "Vytrix"
     },
-    "closed": "Ticket résolu : il se rouvre si l'utilisateur écrit."
+    "closed": "Ticket résolu : il se rouvre si l'utilisateur écrit.",
+    "take": "Me l'attribuer",
+    "assignedTo": "Suivi par"
   },
   "network": {
     "title": "Réseau de livraison",
-    "description": "Tarifs, partenaires, points relais, zones et villes ouvertes.",
+    "description": "Tarifs, partenaires, points relais, zones et motifs d'échec.",
     "rates": "Tarifs",
     "partners": "Partenaires",
     "zones": "Zones",
-    "cities": "Villes",
     "partner": "Partenaire",
     "from": "Départ",
     "to": "Arrivée",
@@ -549,8 +588,6 @@
     "city": "Ville",
     "defaultZone": "Zone par défaut",
     "yes": "Oui",
-    "open": "Ouverte",
-    "openCity": "Ouvrir {city}",
     "addRate": "Ajouter un tarif",
     "editRate": "Modifier le tarif",
     "addPartner": "Ajouter un partenaire",
@@ -573,7 +610,16 @@
     "managerEmail": "E-mail du responsable",
     "managerHint": "Compte Vytrix de la personne qui remet les colis.",
     "managerKeepHint": "Vide : le responsable actuel est conservé.",
-    "unknownManager": "Aucun compte Vytrix n'utilise cet e-mail."
+    "unknownManager": "Aucun compte Vytrix n'utilise cet e-mail.",
+    "reasons": "Motifs d'échec de livraison",
+    "addReason": "Ajouter un motif",
+    "editReason": "Modifier le motif",
+    "labelFr": "Libellé français",
+    "labelEn": "Libellé anglais",
+    "code": "Code",
+    "codeHint": "Lettres minuscules, sans espace ni accent.",
+    "order": "Ordre d'affichage",
+    "clientFault": "Faute de l'acheteur"
   },
   "overview": {
     "title": "Tableau de bord",
@@ -672,7 +718,7 @@
   },
   "plans": {
     "title": "Abonnements vendeurs",
-    "description": "Formules proposées aux vendeurs. Une formule s'archive, elle ne se supprime pas.",
+    "description": "Formules proposées aux vendeurs. Une formule déjà utilisée s'archive.",
     "name": "Nom",
     "price": "Prix (FCFA)",
     "free": "Gratuit",
@@ -778,7 +824,10 @@
     "editTitle": "Modifier {name}",
     "addCategory": "Ajouter une catégorie",
     "addBrand": "Ajouter une marque",
-    "addUnit": "Ajouter une unité"
+    "addUnit": "Ajouter une unité",
+    "active": "Active",
+    "activeHint": "Désactivée : invisible dans l'application.",
+    "status": "Statut"
   },
   "permissions": {
     "module": {
@@ -1055,5 +1104,163 @@
       "reason": "Motif",
       "product": "Produit"
     }
+  },
+  "files": {
+    "open": "Afficher",
+    "openNamed": "Afficher {name}",
+    "error": "Impossible d'ouvrir ce fichier.",
+    "unsupported": "Ce format ne s'affiche pas ici.",
+    "download": "Télécharger",
+    "kinds": {
+      "image": "Photo {number}",
+      "video": "Vidéo {number}",
+      "document": "Document {number}"
+    },
+    "stages": {
+      "sent": "à l'envoi",
+      "received": "à la réception"
+    }
+  },
+  "statusHistory": {
+    "show": "Voir l'historique du statut",
+    "hide": "Masquer l'historique",
+    "error": "L'historique n'a pas pu être chargé.",
+    "empty": "Aucun changement enregistré.",
+    "system": "Automatique"
+  },
+  "geography": {
+    "title": "Pays et villes",
+    "description": "Lieux proposés dans l'application et villes ouvertes à la livraison.",
+    "countries": "Pays",
+    "regions": "Régions",
+    "cities": "Villes",
+    "country": "Pays",
+    "region": "Région",
+    "name": "Nom",
+    "iso": "Code pays",
+    "isoHint": "2 lettres, par exemple CM.",
+    "phoneCode": "Indicatif",
+    "phoneHint": "Par exemple +237.",
+    "currency": "Monnaie",
+    "currencyHint": "3 lettres, par exemple XAF.",
+    "active": "Actif",
+    "status": "Statut",
+    "actions": "Actions",
+    "edit": "Modifier",
+    "editTitle": "Modifier {name}",
+    "addCountry": "Ajouter un pays",
+    "addRegion": "Ajouter une région",
+    "addCity": "Ajouter une ville",
+    "open": "Livraison ouverte",
+    "openCity": "Ouvrir {city} à la livraison",
+    "searchName": "Chercher un nom",
+    "yes": "Oui",
+    "no": "Non"
+  },
+  "statuses": {
+    "title": "Libellés des statuts",
+    "description": "Texte et couleur affichés pour chaque statut, dans l'application et ici.",
+    "resource": "Élément",
+    "shown": "Affichage",
+    "code": "Code",
+    "next": "Peut devenir",
+    "actions": "Actions",
+    "edit": "Modifier",
+    "editTitle": "Modifier « {name} »",
+    "reset": "Rétablir l'original",
+    "resetTitle": "Rétablir « {name} » ?",
+    "resetHelp": "Le texte et la couleur d'origine reviennent.",
+    "labelFr": "Texte français",
+    "labelEn": "Texte anglais",
+    "color": "Couleur",
+    "colorHint": "Vide : couleur habituelle.",
+    "error": "Les statuts n'ont pas pu être chargés.",
+    "resources": {
+      "auction": "Enchères",
+      "bid": "Offres aux enchères",
+      "checkout": "Paniers payés",
+      "claim": "Réclamations",
+      "claimoffer": "Propositions d'accord",
+      "courierprofile": "Livreurs",
+      "deliverycode": "Codes de livraison",
+      "flashsale": "Ventes flash",
+      "groupbuy": "Groupages",
+      "groupbuyjoin": "Participations aux groupages",
+      "inspectionrequest": "Inspections",
+      "kycsubmission": "Candidatures",
+      "livesession": "Directs",
+      "notificationcampaign": "Campagnes",
+      "offer": "Prix négociés",
+      "order": "Commandes",
+      "payment": "Paiements",
+      "payout": "Versements",
+      "payoutbatch": "Lots de versements",
+      "product": "Produits",
+      "referral": "Parrainages",
+      "refund": "Remboursements",
+      "report": "Signalements",
+      "returnrequest": "Retours",
+      "review": "Avis",
+      "reviewreport": "Signalements d'avis",
+      "sanction": "Sanctions",
+      "sanctionappeal": "Recours",
+      "sellerprofile": "Vendeurs",
+      "shipment": "Expéditions",
+      "shipmentleg": "Trajets",
+      "shop": "Boutiques",
+      "stockreservation": "Réservations de stock",
+      "subscription": "Abonnements",
+      "supportticket": "Support",
+      "user": "Comptes",
+      "video": "Vidéos",
+      "wallet": "Portefeuilles",
+      "withdrawal": "Retraits"
+    }
+  },
+  "applications": {
+    "title": "Types de candidature",
+    "description": "Qui peut postuler, et ce que chacun doit fournir.",
+    "types": "Types",
+    "fields": "Documents et informations demandés",
+    "fieldsOf": "Type de candidature",
+    "nameFr": "Nom français",
+    "nameEn": "Nom anglais",
+    "code": "Code",
+    "key": "Code",
+    "codeHint": "Lettres minuscules, sans espace ni accent.",
+    "subject": "Profil concerné",
+    "subjectHint": "Par exemple seller, courier ou relay_point.",
+    "help": "Aide affichée au candidat",
+    "effect": "Effet de l'approbation",
+    "effects": {
+      "none": "Aucun effet automatique",
+      "seller_tier": "Donne un palier vendeur"
+    },
+    "tier": "Palier vendeur",
+    "tierHint": "2 ou 3, seulement si l'approbation donne un palier.",
+    "order": "Ordre d'affichage",
+    "active": "Actif",
+    "status": "Statut",
+    "actions": "Actions",
+    "edit": "Modifier",
+    "editTitle": "Modifier « {name} »",
+    "addType": "Ajouter un type",
+    "addField": "Ajouter une demande",
+    "labelFr": "Libellé français",
+    "labelEn": "Libellé anglais",
+    "kind": "Nature",
+    "kinds": {
+      "document": "Document ou photo",
+      "text": "Texte",
+      "number": "Nombre",
+      "choice": "Choix dans une liste"
+    },
+    "choices": "Choix proposés",
+    "choicesHint": "Un choix par ligne, seulement pour une liste.",
+    "required": "Obligatoire",
+    "sensitive": "Donnée sensible",
+    "sensitiveHint": "Le fichier est chiffré avant d'être stocké.",
+    "yes": "Oui",
+    "no": "Non"
   }
 }

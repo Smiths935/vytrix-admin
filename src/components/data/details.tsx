@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Attachments } from './attachments';
 
 /** Two-column list of labelled facts, used at the top of the detail dialogs. */
 export function Details({ rows }: { rows: [label: string, value: ReactNode][] }) {
@@ -20,6 +21,8 @@ export interface ThreadMessage {
   body: string;
   date: string;
   staff?: boolean;
+  /** Files joined to the message, as sent by the API. */
+  attachments?: unknown;
 }
 
 export function MessageThread({ messages }: { messages: ThreadMessage[] }) {
@@ -33,7 +36,8 @@ export function MessageThread({ messages }: { messages: ThreadMessage[] }) {
           <p className='text-muted-foreground mb-1 text-xs'>
             {m.author} · {m.date}
           </p>
-          <p className='break-words whitespace-pre-wrap'>{m.body}</p>
+          <p className='mb-2 break-words whitespace-pre-wrap last:mb-0'>{m.body}</p>
+          <Attachments files={m.attachments} />
         </li>
       ))}
     </ul>

@@ -90,7 +90,10 @@ function Reports() {
     { header: t('date'), cell: (r) => day(r.created_at) },
     { header: t('target'), cell: (r) => <ReportTarget report={r} /> },
     { header: t('reason'), cell: (r) => <p className='max-w-md whitespace-normal'>{r.reason}</p> },
-    { header: t('status'), cell: (r) => <StatusBadge status={r.current_status} /> },
+    {
+      header: t('status'),
+      cell: (r) => <StatusBadge status={r.current_status} resource='report' />
+    },
     {
       header: t('actions'),
       cell: (r) =>
@@ -182,7 +185,10 @@ function ReviewReports() {
       )
     },
     { header: t('reason'), cell: (r) => <p className='max-w-xs whitespace-normal'>{r.reason}</p> },
-    { header: t('status'), cell: (r) => <StatusBadge status={r.current_status} /> },
+    {
+      header: t('status'),
+      cell: (r) => <StatusBadge status={r.current_status} resource='reviewreport' />
+    },
     {
       header: t('actions'),
       cell: (r) =>
@@ -244,7 +250,10 @@ function Videos() {
       header: t('caption'),
       cell: (v) => <p className='max-w-md whitespace-normal'>{v.caption || '—'}</p>
     },
-    { header: t('status'), cell: (v) => <StatusBadge status={v.current_status} /> },
+    {
+      header: t('status'),
+      cell: (v) => <StatusBadge status={v.current_status} resource='video' />
+    },
     {
       header: t('actions'),
       cell: (v) => (

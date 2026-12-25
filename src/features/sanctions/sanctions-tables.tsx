@@ -1,14 +1,19 @@
 'use client';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ActionDialog } from '@/components/data/action-dialog';
+import { Attachments } from '@/components/data/attachments';
 import { ResourceTable, type Column } from '@/components/data/resource-table';
 import { StatusBadge } from '@/components/data/status-badge';
+import { useFeatures } from '@/hooks/use-features';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
 
-type Sanction = components['schemas']['Sanction'];
-type Appeal = components['schemas']['Appeal'];
+type Sanction = components['schemas']['StaffSanction'];
+type Appeal = components['schemas']['StaffAppeal'];
+
+/** `seller` is an untyped object in the API schema. */
+const sellerOf = (row: Sanction | Appeal) => (row.seller as { email?: string }).email ?? '—';
 
 const SANCTIONS = ['admin', 'sanctions'] as const;
 const APPEALS = ['admin', 'appeals'] as const;
@@ -50,10 +55,22 @@ function AppealsTable() {
       cell: (a) => <span className='font-mono text-xs'>{a.sanction.id.slice(-8)}</span>
     },
     {
-      header: t('body'),
-      cell: (a) => <p className='max-w-md whitespace-pre-wrap'>{a.body}</p>
+      header: t('seller'),
+      cell: sellerOf
     },
-    { header: t('status'), cell: (a) => <StatusBadge status={a.current_status} /> },
+    {
+      header: t('body'),
+      cell: (a) => (
+        <div className='grid max-w-md gap-2'>
+          <p className='whitespace-pre-wrap'>{a.body}</p>
+          <Attachments files={a.attachments} />
+        </div>
+      )
+    },
+    {
+      header: t('status'),
+      cell: (a) => <StatusBadge status={a.current_status} resource='sanctionappeal' />
+    },
     {
       header: t('actions'),
       cell: (a) =>
@@ -99,9 +116,14 @@ function SanctionsTable() {
       header: t('sanctionRef'),
       cell: (s) => <span className='font-mono text-xs'>{s.id.slice(-8)}</span>
     },
+    { header: t('seller'), cell: sellerOf },
+    { header: t('order'), cell: (s) => s.order_number || '—' },
     { header: t('type'), cell: (s) => t(`types.${s.type}`) },
     { header: t('cause'), cell: (s) => t(`causes.${s.cause}`) },
-    { header: t('status'), cell: (s) => <StatusBadge status={s.current_status} /> }
+    {
+      header: t('status'),
+      cell: (s) => <StatusBadge status={s.current_status} resource='sanction' />
+    }
   ];
   return (
     <ResourceTable
@@ -127,6 +149,8 @@ function SanctionsTable() {
 
 export function SanctionsScreen() {
   const t = useTranslations('sanctions');
+  const on = useFeatures();
+  if (!on('sanctions')) return <p className='text-muted-foreground'>{t('frozen')}</p>;
   return (
     <div className='grid gap-8'>
       <section className='grid gap-3'>

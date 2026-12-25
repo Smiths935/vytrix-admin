@@ -4,6 +4,7 @@ import { ResourceTable, type Column } from '@/components/data/resource-table';
 import { StatusBadge } from '@/components/data/status-badge';
 import { useCan } from '@/hooks/use-can';
 import { useMoney } from '@/hooks/use-money';
+import { useStatusOptions } from '@/hooks/use-status';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
@@ -33,7 +34,6 @@ const REASONS = [
 
 function OrdersTable() {
   const t = useTranslations('orders');
-  const ts = useTranslations('status');
   const format = useFormatter();
   const money = useMoney();
   const columns: Column<Order>[] = [
@@ -47,7 +47,10 @@ function OrdersTable() {
     { header: t('buyer'), cell: (o) => o.buyer_email },
     { header: t('itemsTotal'), cell: (o) => money(o.items_total_xaf) },
     { header: t('escrow'), cell: (o) => money(o.escrow_xaf) },
-    { header: t('status'), cell: (o) => <StatusBadge status={o.current_status} /> },
+    {
+      header: t('status'),
+      cell: (o) => <StatusBadge status={o.current_status} resource='order' />
+    },
     { header: t('actions'), cell: (o) => <OrderButton id={o.id} /> }
   ];
   return (
@@ -60,7 +63,7 @@ function OrdersTable() {
         {
           name: 'status',
           label: t('status'),
-          options: STATUSES.map((value) => ({ value, label: ts(value) }))
+          options: useStatusOptions('order', STATUSES)
         }
       ]}
       fetchPage={async (query) =>
@@ -82,7 +85,10 @@ function RefundsTable() {
     },
     { header: t('amount'), cell: (r) => money(r.amount_xaf) },
     { header: t('refundReason'), cell: (r) => t(`reasons.${r.reason}`) },
-    { header: t('status'), cell: (r) => <StatusBadge status={r.current_status} /> },
+    {
+      header: t('status'),
+      cell: (r) => <StatusBadge status={r.current_status} resource='refund' />
+    },
     { header: t('actions'), cell: (r) => <OrderButton id={r.order.id} label={t('openOrder')} /> }
   ];
   return (

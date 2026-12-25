@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 export interface RecordField {
   name: string;
   label: string;
-  type: 'text' | 'textarea' | 'integer' | 'decimal' | 'datetime' | 'switch' | 'select';
+  type: 'text' | 'textarea' | 'integer' | 'decimal' | 'datetime' | 'color' | 'switch' | 'select';
   /** Short help under the field. */
   hint?: string;
   maxLength?: number;
@@ -45,7 +45,7 @@ function toForm(fields: RecordField[], initial: Record<string, unknown>) {
 }
 
 function toValue({ type }: RecordField, value: string | boolean): Value {
-  if (typeof value === 'boolean' || type === 'text' || type === 'textarea') return value;
+  if (typeof value === 'boolean' || ['text', 'textarea', 'color'].includes(type)) return value;
   if (value === '') return null;
   if (type === 'integer') return Number(value);
   return type === 'datetime' ? fromDoualaInput(value) : value;
@@ -130,7 +130,27 @@ export function RecordDialog<T>({
                   onChange={(e) => set(f.name, e.target.value)}
                 />
               )}
-              {!['switch', 'select', 'textarea'].includes(f.type) && (
+              {f.type === 'color' && (
+                <div className='flex gap-2'>
+                  <Input
+                    id={id}
+                    placeholder='#RRGGBB'
+                    maxLength={7}
+                    value={String(form[f.name])}
+                    onChange={(e) => set(f.name, e.target.value)}
+                  />
+                  <input
+                    type='color'
+                    aria-label={f.label}
+                    className='h-9 w-12 shrink-0 cursor-pointer rounded-md border'
+                    value={
+                      /^#[\da-f]{6}$/i.test(String(form[f.name])) ? String(form[f.name]) : '#888888'
+                    }
+                    onChange={(e) => set(f.name, e.target.value)}
+                  />
+                </div>
+              )}
+              {!['switch', 'select', 'textarea', 'color'].includes(f.type) && (
                 <Input
                   id={id}
                   type={f.type === 'datetime' ? 'datetime-local' : 'text'}

@@ -9,6 +9,7 @@ import { StatusBadge } from '@/components/data/status-badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useMoney } from '@/hooks/use-money';
+import { useStatusOptions } from '@/hooks/use-status';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
@@ -117,7 +118,6 @@ function ProductDialog({
 
 export function ProductsTable() {
   const t = useTranslations('products');
-  const ts = useTranslations('status');
   const locale = useLocale();
   const format = useFormatter();
   const money = useMoney();
@@ -139,7 +139,10 @@ export function ProductsTable() {
       header: t('created'),
       cell: (p) => format.dateTime(new Date(p.created_at), { dateStyle: 'short' })
     },
-    { header: t('status'), cell: (p) => <StatusBadge status={p.current_status} /> },
+    {
+      header: t('status'),
+      cell: (p) => <StatusBadge status={p.current_status} resource='product' />
+    },
     {
       header: t('actions'),
       cell: (p) => (
@@ -163,7 +166,7 @@ export function ProductsTable() {
           {
             name: 'status',
             label: t('status'),
-            options: STATUSES.map((value) => ({ value, label: ts(value) }))
+            options: useStatusOptions('product', STATUSES)
           },
           {
             name: 'category',

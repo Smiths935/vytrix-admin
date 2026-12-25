@@ -43,3 +43,15 @@ export function unwrap<T>(res: Result<T>): T {
 }
 
 export type ListQuery = Record<string, string | number> & { page: number; page_size: number };
+
+/** Every row of a list, page after page: for the selects and the name lookups. */
+export async function fetchAll<T>(
+  fetchPage: (query: ListQuery) => Promise<{ count: number; results: T[] }>
+) {
+  const all: T[] = [];
+  for (let page = 1; ; page++) {
+    const { results, count } = await fetchPage({ page, page_size: 100 });
+    all.push(...results);
+    if (results.length === 0 || all.length >= count) return all;
+  }
+}

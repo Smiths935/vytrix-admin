@@ -2,9 +2,11 @@
 import { useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useStaffAction } from '@/components/data/action-dialog';
+import { Attachments } from '@/components/data/attachments';
 import { Details, MessageThread } from '@/components/data/details';
 import { ResourceTable, type Column } from '@/components/data/resource-table';
 import { StatusBadge } from '@/components/data/status-badge';
+import { StatusHistory } from '@/components/data/status-history';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -13,12 +15,14 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea';
 import { OrderButton } from '@/features/orders/order-dialog';
 import { useMoney } from '@/hooks/use-money';
+import { useStatusOptions } from '@/hooks/use-status';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
 import { ReturnsTable } from './returns-table';
 
-type Claim = components['schemas']['Claim'];
+type Claim = components['schemas']['StaffClaim'];
+type StaffReturn = components['schemas']['StaffReturn'];
 type Outcome = components['schemas']['ClaimOutcomeEnum'];
 
 const OUTCOMES: Outcome[] = [
@@ -118,13 +122,14 @@ function ClaimDialog({ claim, onClose }: { claim: Claim; onClose: () => void }) 
   const t = useTranslations('claims');
   const format = useFormatter();
   const money = useMoney();
+  const returned = claim.return_request as Pick<StaffReturn, 'media'> | null;
   const date = (value: string) =>
     format.dateTime(new Date(value), { dateStyle: 'short', timeStyle: 'short' });
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent className='max-h-[90dvh] overflow-y-auto sm:max-w-2xl'>
         <DialogHeader>
-          <DialogTitle>{t('dialogTitle')}</DialogTitle>
+          <DialogTitle>{t('claimTitle', { number: claim.order_number })}</DialogTitle>
         </DialogHeader>
         <div>
           <OrderButton id={claim.order.id} label={t('openOrder')} />
@@ -137,7 +142,7 @@ function ClaimDialog({ claim, onClose }: { claim: Claim; onClose: () => void }) 
             ],
             [t('text'), claim.description || '—'],
             [t('stage'), t(`stages.${claim.stage ?? 'closed'}`)],
-            [t('status'), <StatusBadge key='s' status={claim.current_status} />],
+            [t('status'), <StatusBadge key='s' status={claim.current_status} resource='claim' />],
             ...(claim.decision_reasoning
               ? ([
                   [t('outcome'), claim.outcome ? t(`outcomes.${claim.outcome}`) : '—'],
@@ -147,6 +152,7 @@ function ClaimDialog({ claim, onClose }: { claim: Claim; onClose: () => void }) 
               : [])
           ]}
         />
+        <Attachments files={claim.evidence} title={t('evidence')} />
         {claim.offers.length > 0 && (
           <>
             <h3 className='font-medium'>{t('offers')}</h3>
@@ -154,7 +160,7 @@ function ClaimDialog({ claim, onClose }: { claim: Claim; onClose: () => void }) 
               {claim.offers.map((o) => (
                 <li key={o.id} className='rounded-md border p-3'>
                   {t(`outcomes.${o.outcome}`)} · {money(o.refund_amount_xaf ?? 0)}{' '}
-                  <StatusBadge status={o.current_status} />
+                  <StatusBadge status={o.current_status} resource='claimoffer' />
                   {o.message && <p>{o.message}</p>}
                 </li>
               ))}
@@ -170,11 +176,14 @@ function ClaimDialog({ claim, onClose }: { claim: Claim; onClose: () => void }) 
                 author: t(`authors.${m.author_role}`),
                 body: m.body,
                 date: date(m.created_at),
-                staff: m.author_role === 'staff'
+                staff: m.author_role === 'staff',
+                attachments: m.attachments
               }))}
             />
           </>
         )}
+        <Attachments files={returned?.media} title={t('returnPhotos')} />
+        <StatusHistory resource='claim' id={claim.id} />
         {claim.current_status === 'open' && <DecisionForm claim={claim} onDone={onClose} />}
       </DialogContent>
     </Dialog>
@@ -183,7 +192,6 @@ function ClaimDialog({ claim, onClose }: { claim: Claim; onClose: () => void }) 
 
 function ClaimsTable() {
   const t = useTranslations('claims');
-  const ts = useTranslations('status');
   const format = useFormatter();
   const [current, setCurrent] = useState<Claim | null>(null);
   const columns: Column<Claim>[] = [
@@ -192,12 +200,16 @@ function ClaimsTable() {
       cell: (c) =>
         format.dateTime(new Date(c.created_at), { dateStyle: 'short', timeStyle: 'short' })
     },
+    { header: t('order'), cell: (c) => c.order_number },
     {
       header: t('reason'),
       cell: (c) => (t.has(`reasons.${c.reason}`) ? t(`reasons.${c.reason}`) : c.reason)
     },
     { header: t('stage'), cell: (c) => t(`stages.${c.stage ?? 'closed'}`) },
-    { header: t('status'), cell: (c) => <StatusBadge status={c.current_status} /> },
+    {
+      header: t('status'),
+      cell: (c) => <StatusBadge status={c.current_status} resource='claim' />
+    },
     {
       header: t('actions'),
       cell: (c) => (
@@ -226,10 +238,7 @@ function ClaimsTable() {
           {
             name: 'status',
             label: t('status'),
-            options: ['open', 'agreed', 'decided', 'cancelled'].map((value) => ({
-              value,
-              label: ts(value)
-            }))
+            options: useStatusOptions('claim', ['open', 'agreed', 'decided', 'cancelled'])
           }
         ]}
         fetchPage={async (query) =>

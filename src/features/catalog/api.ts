@@ -1,5 +1,5 @@
 import { api } from '@/lib/api/client';
-import { unwrap, type ListQuery } from '@/lib/api/page';
+import { fetchAll, unwrap, type ListQuery } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
 
 export type Category = components['schemas']['CategoryAdmin'];
@@ -17,12 +17,5 @@ export const fetchCategories = async (query: ListQuery) =>
 /** Every category, page after page: needed to name parents and fill the selects. */
 export const allCategoriesQuery = {
   queryKey: [...CATALOG_KEYS.categories, 'all'],
-  queryFn: async () => {
-    const all: Category[] = [];
-    for (let page = 1; ; page++) {
-      const { results, count } = await fetchCategories({ page, page_size: 100 });
-      all.push(...results);
-      if (results.length === 0 || all.length >= count) return all;
-    }
-  }
+  queryFn: () => fetchAll(fetchCategories)
 };

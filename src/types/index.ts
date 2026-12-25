@@ -3,7 +3,8 @@ import { Icons } from '@/components/icons';
 export interface PermissionCheck {
   permission?: string;
   plan?: string;
-  feature?: string;
+  /** Hidden while this feature is frozen in the settings. */
+  feature?: 'sanctions' | 'points';
   role?: string;
   requireOrg?: boolean;
 }

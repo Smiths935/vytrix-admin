@@ -1,18 +1,16 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { useStaffAction } from '@/components/data/action-dialog';
+import { DeleteButton } from '@/components/data/delete-button';
 import { RecordDialog, type RecordField } from '@/components/data/record-dialog';
 import { ResourceTable, type Column } from '@/components/data/resource-table';
 import { Section } from '@/components/data/section';
 import { StatusBadge } from '@/components/data/status-badge';
-import { Switch } from '@/components/ui/switch';
 import { useMoney } from '@/hooks/use-money';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
 import { PickupPoints } from './pickup-points';
 import {
-  fetchCities,
   fetchPartners,
   fetchZones,
   KEYS,
@@ -59,21 +57,34 @@ function Rates({ refs }: { refs: References }) {
     {
       header: t('actions'),
       cell: (r) => (
-        <RecordDialog<S['RateRequest']>
-          label={t('edit')}
-          title={t('editRate')}
-          fields={fields}
-          initial={r}
-          invalidate={[KEYS.rates]}
-          onSave={async (body) =>
-            unwrap(
-              await api.PATCH('/api/v1/admin/shipping-rates/{id}/', {
-                params: { path: { id: r.id } },
-                body
-              })
-            )
-          }
-        />
+        <div className='flex gap-2'>
+          <RecordDialog<S['RateRequest']>
+            label={t('edit')}
+            title={t('editRate')}
+            fields={fields}
+            initial={r}
+            invalidate={[KEYS.rates]}
+            onSave={async (body) =>
+              unwrap(
+                await api.PATCH('/api/v1/admin/shipping-rates/{id}/', {
+                  params: { path: { id: r.id } },
+                  body
+                })
+              )
+            }
+          />
+          <DeleteButton
+            name={`r{r.partner.name} · r{zoneName(r.from_zone)} → r{zoneName(r.to_zone)}`}
+            invalidate={[KEYS.rates]}
+            onDelete={async () =>
+              unwrap(
+                await api.DELETE('/api/v1/admin/shipping-rates/{id}/', {
+                  params: { path: { id: r.id } }
+                })
+              )
+            }
+          />
+        </div>
       )
     }
   ];
@@ -131,21 +142,32 @@ function Partners() {
     {
       header: t('actions'),
       cell: (p) => (
-        <RecordDialog<S['PatchedPartnerRequest']>
-          label={t('edit')}
-          title={t('editPartner')}
-          fields={fields}
-          initial={p}
-          invalidate={[KEYS.partners]}
-          onSave={async (body) =>
-            unwrap(
-              await api.PATCH('/api/v1/admin/partners/{id}/', {
-                params: { path: { id: p.id } },
-                body
-              })
-            )
-          }
-        />
+        <div className='flex gap-2'>
+          <RecordDialog<S['PatchedPartnerRequest']>
+            label={t('edit')}
+            title={t('editPartner')}
+            fields={fields}
+            initial={p}
+            invalidate={[KEYS.partners]}
+            onSave={async (body) =>
+              unwrap(
+                await api.PATCH('/api/v1/admin/partners/{id}/', {
+                  params: { path: { id: p.id } },
+                  body
+                })
+              )
+            }
+          />
+          <DeleteButton
+            name={p.name}
+            invalidate={[KEYS.partners]}
+            onDelete={async () =>
+              unwrap(
+                await api.DELETE('/api/v1/admin/partners/{id}/', { params: { path: { id: p.id } } })
+              )
+            }
+          />
+        </div>
       )
     }
   ];
@@ -187,21 +209,32 @@ function Zones({ refs }: { refs: References }) {
     {
       header: t('actions'),
       cell: (z) => (
-        <RecordDialog<S['ZoneAdminRequest']>
-          label={t('edit')}
-          title={t('editZone')}
-          fields={fields}
-          initial={z}
-          invalidate={[KEYS.zones]}
-          onSave={async (body) =>
-            unwrap(
-              await api.PATCH('/api/v1/admin/zones/{id}/', {
-                params: { path: { id: z.id } },
-                body
-              })
-            )
-          }
-        />
+        <div className='flex gap-2'>
+          <RecordDialog<S['ZoneAdminRequest']>
+            label={t('edit')}
+            title={t('editZone')}
+            fields={fields}
+            initial={z}
+            invalidate={[KEYS.zones]}
+            onSave={async (body) =>
+              unwrap(
+                await api.PATCH('/api/v1/admin/zones/{id}/', {
+                  params: { path: { id: z.id } },
+                  body
+                })
+              )
+            }
+          />
+          <DeleteButton
+            name={zoneName(z)}
+            invalidate={[KEYS.zones]}
+            onDelete={async () =>
+              unwrap(
+                await api.DELETE('/api/v1/admin/zones/{id}/', { params: { path: { id: z.id } } })
+              )
+            }
+          />
+        </div>
       )
     }
   ];
@@ -229,39 +262,84 @@ function Zones({ refs }: { refs: References }) {
   );
 }
 
-function Cities() {
+/** Reasons a courier can pick when a delivery fails. */
+function FailureReasons() {
   const t = useTranslations('network');
-  const { run, busy } = useStaffAction([KEYS.cities]);
-  const columns: Column<S['City']>[] = [
-    { header: t('city'), cell: (c) => c.name },
+  const fields: RecordField[] = [
+    { name: 'label_fr', label: t('labelFr'), type: 'text' },
+    { name: 'label_en', label: t('labelEn'), type: 'text', optional: true },
+    { name: 'code', label: t('code'), type: 'text', hint: t('codeHint') },
+    { name: 'sort_order', label: t('order'), type: 'integer' },
+    { name: 'client_fault', label: t('clientFault'), type: 'switch' },
+    { name: 'is_active', label: t('active'), type: 'switch' }
+  ];
+  const columns: Column<S['FailureReasonAdmin']>[] = [
+    { header: t('labelFr'), cell: (r) => r.label_fr },
+    { header: t('labelEn'), cell: (r) => r.label_en || '—' },
+    { header: t('clientFault'), cell: (r) => (r.client_fault ? t('yes') : '—') },
     {
-      header: t('open'),
-      cell: (c) => (
-        <Switch
-          aria-label={t('openCity', { city: c.name })}
-          checked={c.launch_enabled ?? false}
-          disabled={busy}
-          onCheckedChange={(launch_enabled) =>
-            run(async () =>
+      header: t('status'),
+      cell: (r) => <StatusBadge status={r.is_active ? 'active' : 'inactive'} />
+    },
+    {
+      header: t('actions'),
+      cell: (r) => (
+        <div className='flex gap-2'>
+          <RecordDialog<S['FailureReasonAdminRequest']>
+            label={t('edit')}
+            title={t('editReason')}
+            fields={fields}
+            initial={r}
+            invalidate={[KEYS.reasons]}
+            onSave={async (body) =>
               unwrap(
-                await api.PATCH('/api/v1/admin/cities/{id}/', {
-                  params: { path: { id: c.id } },
-                  body: { launch_enabled }
+                await api.PATCH('/api/v1/admin/failure-reasons/{id}/', {
+                  params: { path: { id: r.id } },
+                  body
                 })
               )
-            )
-          }
-        />
+            }
+          />
+          <DeleteButton
+            name={r.label_fr}
+            invalidate={[KEYS.reasons]}
+            onDelete={async () =>
+              unwrap(
+                await api.DELETE('/api/v1/admin/failure-reasons/{id}/', {
+                  params: { path: { id: r.id } }
+                })
+              )
+            }
+          />
+        </div>
       )
     }
   ];
   return (
-    <Section title={t('cities')}>
+    <Section
+      title={t('reasons')}
+      action={
+        <RecordDialog<S['FailureReasonAdminRequest']>
+          label={t('addReason')}
+          title={t('addReason')}
+          fields={fields}
+          initial={{ sort_order: 0, is_active: true }}
+          invalidate={[KEYS.reasons]}
+          onSave={async (body) =>
+            unwrap(await api.POST('/api/v1/admin/failure-reasons/', { body }))
+          }
+        />
+      }
+    >
       <ResourceTable
-        queryKey={KEYS.cities}
-        rowKey={(c) => c.id}
+        queryKey={KEYS.reasons}
+        rowKey={(r) => r.id}
         columns={columns}
-        fetchPage={fetchCities}
+        fetchPage={async (query) =>
+          unwrap(
+            await api.GET('/api/v1/admin/failure-reasons/', { params: { query: query as never } })
+          )
+        }
       />
     </Section>
   );
@@ -275,7 +353,7 @@ export function DeliveryNetworkScreen() {
       <Partners />
       <PickupPoints refs={refs} />
       <Zones refs={refs} />
-      <Cities />
+      <FailureReasons />
     </div>
   );
 }

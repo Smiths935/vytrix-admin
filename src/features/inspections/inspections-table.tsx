@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { useCan } from '@/hooks/use-can';
 import { useMoney } from '@/hooks/use-money';
+import { useStatusOptions } from '@/hooks/use-status';
 import { api } from '@/lib/api/client';
 import { unwrap, type ListQuery } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
@@ -165,7 +166,6 @@ function InspectionButton({ inspection }: { inspection: Inspection }) {
 
 export function InspectionsTable() {
   const t = useTranslations('inspections');
-  const ts = useTranslations('status');
   const money = useMoney();
   const format = useFormatter();
   const columns: Column<Inspection>[] = [
@@ -176,7 +176,10 @@ export function InspectionsTable() {
     { header: t('product'), cell: (i) => i.title },
     { header: t('shop'), cell: (i) => i.shop.name },
     { header: t('fee'), cell: (i) => money(i.fee_xaf) },
-    { header: t('status'), cell: (i) => <StatusBadge status={i.current_status} /> },
+    {
+      header: t('status'),
+      cell: (i) => <StatusBadge status={i.current_status} resource='inspectionrequest' />
+    },
     {
       header: t('actions'),
       cell: (i) => (
@@ -199,10 +202,7 @@ export function InspectionsTable() {
         {
           name: 'status',
           label: t('status'),
-          options: ['paid', 'scheduled', 'done', 'cancelled'].map((value) => ({
-            value,
-            label: ts(value)
-          }))
+          options: useStatusOptions('inspectionrequest', ['paid', 'scheduled', 'done', 'cancelled'])
         }
       ]}
       fetchPage={async (query) =>

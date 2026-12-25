@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { ActionDialog } from '@/components/data/action-dialog';
 import { Details } from '@/components/data/details';
 import { StatusBadge } from '@/components/data/status-badge';
+import { StatusHistory } from '@/components/data/status-history';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
@@ -78,7 +79,7 @@ function OrderDetails({ order }: { order: Order }) {
     <>
       <Details
         rows={[
-          [t('status'), <StatusBadge key='s' status={order.current_status} />],
+          [t('status'), <StatusBadge key='s' status={order.current_status} resource='order' />],
           [t('shop'), order.shop_name],
           [t('buyer'), order.buyer_email],
           [
@@ -112,6 +113,7 @@ function OrderDetails({ order }: { order: Order }) {
           [t('escrow'), <strong key='e'>{money(order.escrow_xaf ?? 0)}</strong>]
         ]}
       />
+      <StatusHistory resource='order' id={order.id} />
       {refundable && can('refund.approve') && (
         <div className='flex justify-end'>
           <RefundAction order={order} />

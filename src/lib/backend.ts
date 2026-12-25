@@ -20,6 +20,8 @@ const SIGN_IN_ROUTES = [
 
 export function isAllowed(path: string, method = 'GET') {
   if (path.startsWith('api/v1/admin/')) return true;
+  // Public list of the statuses, with the wording and colours chosen by the admins.
+  if (method === 'GET' && path === 'api/v1/statuses/') return true;
   return method === 'POST' && SIGN_IN_ROUTES.includes(path);
 }
 

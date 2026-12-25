@@ -1,5 +1,6 @@
 'use client';
 import { useFormatter, useTranslations } from 'next-intl';
+import { DeleteButton } from '@/components/data/delete-button';
 import { RecordDialog, type RecordField } from '@/components/data/record-dialog';
 import { ResourceTable, type Column } from '@/components/data/resource-table';
 import { StatusBadge } from '@/components/data/status-badge';
@@ -75,21 +76,34 @@ export function PromoCodesTable() {
     {
       header: t('actions'),
       cell: (c) => (
-        <RecordDialog<Input>
-          label={t('edit')}
-          title={`${t('edit')} · ${c.code}`}
-          fields={fields}
-          initial={c}
-          invalidate={[KEY]}
-          onSave={async (body) =>
-            unwrap(
-              await api.PATCH('/api/v1/admin/promo-codes/{id}/', {
-                params: { path: { id: c.id } },
-                body
-              })
-            )
-          }
-        />
+        <div className='flex gap-2'>
+          <RecordDialog<Input>
+            label={t('edit')}
+            title={`${t('edit')} · ${c.code}`}
+            fields={fields}
+            initial={c}
+            invalidate={[KEY]}
+            onSave={async (body) =>
+              unwrap(
+                await api.PATCH('/api/v1/admin/promo-codes/{id}/', {
+                  params: { path: { id: c.id } },
+                  body
+                })
+              )
+            }
+          />
+          <DeleteButton
+            name={c.code}
+            invalidate={[KEY]}
+            onDelete={async () =>
+              unwrap(
+                await api.DELETE('/api/v1/admin/promo-codes/{id}/', {
+                  params: { path: { id: c.id } }
+                })
+              )
+            }
+          />
+        </div>
       )
     }
   ];

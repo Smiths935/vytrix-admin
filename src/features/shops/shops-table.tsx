@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { ActionDialog } from '@/components/data/action-dialog';
 import { ResourceTable, type Column } from '@/components/data/resource-table';
 import { StatusBadge } from '@/components/data/status-badge';
+import { useStatusOptions } from '@/hooks/use-status';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
@@ -13,7 +14,6 @@ const KEY = ['admin', 'shops'] as const;
 
 export function ShopsTable() {
   const t = useTranslations('shops');
-  const ts = useTranslations('status');
   const columns: Column<Shop>[] = [
     { header: t('name'), cell: (s) => s.name },
     { header: t('city'), cell: (s) => s.city_name },
@@ -22,7 +22,7 @@ export function ShopsTable() {
       header: t('rating'),
       cell: (s) => (s.rating_avg ? `${s.rating_avg} (${s.rating_count})` : '—')
     },
-    { header: t('status'), cell: (s) => <StatusBadge status={s.current_status} /> },
+    { header: t('status'), cell: (s) => <StatusBadge status={s.current_status} resource='shop' /> },
     {
       header: t('actions'),
       cell: (s) => {
@@ -58,7 +58,7 @@ export function ShopsTable() {
         {
           name: 'status',
           label: t('status'),
-          options: ['active', 'hidden', 'suspended'].map((value) => ({ value, label: ts(value) }))
+          options: useStatusOptions('shop', ['active', 'hidden', 'suspended'])
         }
       ]}
       fetchPage={async (query) =>

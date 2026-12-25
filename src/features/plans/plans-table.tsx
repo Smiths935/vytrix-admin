@@ -1,5 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
+import { DeleteButton } from '@/components/data/delete-button';
 import { RecordDialog, type RecordField } from '@/components/data/record-dialog';
 import { ResourceTable, type Column } from '@/components/data/resource-table';
 import { StatusBadge } from '@/components/data/status-badge';
@@ -40,22 +41,35 @@ export function PlansTable() {
     {
       header: t('actions'),
       cell: (p) => (
-        <RecordDialog<PlanInput>
-          label={t('edit')}
-          title={t('editTitle', { name: p.name })}
-          // The free plan stays free: the API refuses any other price.
-          fields={p.is_free ? fields.filter((f) => f.name !== 'price_xaf') : fields}
-          initial={p}
-          invalidate={[KEY]}
-          onSave={async (body) =>
-            unwrap(
-              await api.PATCH('/api/v1/admin/plans/{id}/', {
-                params: { path: { id: p.id } },
-                body
-              })
-            )
-          }
-        />
+        <div className='flex gap-2'>
+          <RecordDialog<PlanInput>
+            label={t('edit')}
+            title={t('editTitle', { name: p.name })}
+            // The free plan stays free: the API refuses any other price.
+            fields={p.is_free ? fields.filter((f) => f.name !== 'price_xaf') : fields}
+            initial={p}
+            invalidate={[KEY]}
+            onSave={async (body) =>
+              unwrap(
+                await api.PATCH('/api/v1/admin/plans/{id}/', {
+                  params: { path: { id: p.id } },
+                  body
+                })
+              )
+            }
+          />
+          {!p.is_free && (
+            <DeleteButton
+              name={p.name}
+              invalidate={[KEY]}
+              onDelete={async () =>
+                unwrap(
+                  await api.DELETE('/api/v1/admin/plans/{id}/', { params: { path: { id: p.id } } })
+                )
+              }
+            />
+          )}
+        </div>
       )
     }
   ];

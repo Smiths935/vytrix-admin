@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/data/status-badge';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { useCan } from '@/hooks/use-can';
+import { useStatusOptions } from '@/hooks/use-status';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
@@ -61,7 +62,6 @@ function ActivateAction({ courier, partners }: { courier: Courier; partners: Par
 
 export function CouriersTable() {
   const t = useTranslations('couriers');
-  const ts = useTranslations('status');
   const enabled = useCan()('partner.manage');
   const partners = useQuery({
     queryKey: ['admin', 'partners', 'all'],
@@ -75,7 +75,10 @@ export function CouriersTable() {
     { header: t('role'), cell: (c) => t(`roles.${c.role}`) },
     { header: t('city'), cell: (c) => c.home_city.name },
     { header: t('partner'), cell: (c) => c.partner?.name ?? '—' },
-    { header: t('status'), cell: (c) => <StatusBadge status={c.current_status} /> },
+    {
+      header: t('status'),
+      cell: (c) => <StatusBadge status={c.current_status} resource='courierprofile' />
+    },
     {
       header: t('actions'),
       cell: (c) => (
@@ -114,7 +117,7 @@ export function CouriersTable() {
         {
           name: 'status',
           label: t('status'),
-          options: ['pending', 'active', 'suspended'].map((value) => ({ value, label: ts(value) }))
+          options: useStatusOptions('courierprofile', ['pending', 'active', 'suspended'])
         }
       ]}
       fetchPage={async (query) =>

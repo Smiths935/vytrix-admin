@@ -42,7 +42,10 @@
     "PromoCodes": "Promo codes",
     "Campaigns": "Campaigns",
     "Moderation": "Reports and videos",
-    "Emails": "E-mails"
+    "Emails": "E-mails",
+    "Geography": "Countries and cities",
+    "Applications": "Application types",
+    "Statuses": "Status labels"
   },
   "common": {
     "language": "Language",
@@ -129,7 +132,8 @@
     "sanctionHelp": "First sanction: warning. Repeat: selling is suspended automatically.",
     "givePoints": "Give points",
     "givePointsHelp": "Goodwill gesture in loyalty points, never in money.",
-    "points": "Number of points"
+    "points": "Number of points",
+    "sellerTier": "tier {tier}"
   },
   "staff": {
     "title": "Team",
@@ -201,7 +205,10 @@
     "cancel": "Cancel",
     "confirm": "Confirm",
     "done": "Action saved.",
-    "error": "Action failed. Try again."
+    "error": "Action failed. Try again.",
+    "delete": "Delete",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteHelp": "This cannot be undone. An item already in use cannot be deleted: deactivate it instead."
   },
   "status": {
     "active": "Active",
@@ -269,7 +276,30 @@
     "scheduled": "Scheduled",
     "done": "Done",
     "sending": "Sending",
-    "sent": "Sent"
+    "sent": "Sent",
+    "leading": "Leading",
+    "outbid": "Outbid",
+    "won": "Won",
+    "used": "Used",
+    "locked": "Locked",
+    "replaced": "Replaced",
+    "live": "Live",
+    "ended": "Ended",
+    "left": "Left",
+    "ordered": "Ordered",
+    "countered": "Countered",
+    "building": "Being prepared",
+    "reconciled": "Reconciled",
+    "signed_up": "Signed up",
+    "rewarded": "Rewarded",
+    "converted": "Turned into an order",
+    "released": "Released",
+    "grace": "Grace period",
+    "checkout_paid": "Paid",
+    "groupbuyjoin_paid": "Paid",
+    "groupbuy_open": "Running",
+    "auction_open": "Running",
+    "reviewreport_upheld": "Review hidden"
   },
   "kyc": {
     "title": "Identity checks",
@@ -286,9 +316,6 @@
     "reviewTitle": "File of {email}",
     "traced": "Every document opening is written to the audit log.",
     "noDocumentAccess": "Your role cannot open identity documents.",
-    "open": "Show",
-    "openError": "Could not open this document.",
-    "unsupported": "This format cannot be displayed.",
     "reason": "Reason (required to reject or ask again)",
     "approve": "Approve",
     "reject": "Reject",
@@ -367,7 +394,10 @@
       "missed_deadline": "Missed shipping deadline",
       "claim_lost": "Lost claim",
       "fraud": "Fraud"
-    }
+    },
+    "seller": "Seller",
+    "order": "Order",
+    "frozen": "Sanctions are frozen for now. They can be turned back on in the platform settings."
   },
   "orders": {
     "title": "Orders",
@@ -419,7 +449,6 @@
     "actions": "Actions",
     "open": "Open",
     "openOrder": "View order",
-    "dialogTitle": "Shipment",
     "legs": "Legs",
     "events": "History",
     "courier": "Courier",
@@ -447,7 +476,12 @@
       "last_mile_started": "Out for delivery",
       "point_drop_off": "Dropped at pickup point",
       "point_collect": "Collected at pickup point"
-    }
+    },
+    "shipmentTitle": "Shipment · order {number}",
+    "order": "Order",
+    "shop": "Shop",
+    "failures": "Failed deliveries",
+    "proof": "Proof of delivery"
   },
   "claims": {
     "title": "Claims and returns",
@@ -460,7 +494,6 @@
     "actions": "Actions",
     "open": "Open",
     "openOrder": "View order",
-    "dialogTitle": "Claim",
     "offers": "Seller offers",
     "messages": "Messages",
     "decision": "Vytrix decision",
@@ -498,7 +531,13 @@
       "buyer": "Buyer",
       "seller": "Seller",
       "staff": "Vytrix"
-    }
+    },
+    "claimTitle": "Claim · order {number}",
+    "returnTitle": "Return · order {number}",
+    "order": "Order",
+    "evidence": "Buyer's evidence",
+    "returnPhotos": "Return photos",
+    "noPhotos": "No photo for this return."
   },
   "tickets": {
     "title": "Support",
@@ -511,7 +550,6 @@
     "actions": "Actions",
     "search": "Search subject or email",
     "open": "Open",
-    "openOrder": "View order",
     "resolve": "Mark as resolved",
     "reply": "Your reply",
     "send": "Send",
@@ -519,15 +557,16 @@
       "user": "User",
       "staff": "Vytrix"
     },
-    "closed": "Ticket resolved: it reopens if the user writes."
+    "closed": "Ticket resolved: it reopens if the user writes.",
+    "take": "Assign to me",
+    "assignedTo": "Handled by"
   },
   "network": {
     "title": "Delivery network",
-    "description": "Rates, partners, pickup points, zones and open cities.",
+    "description": "Rates, partners, pickup points, zones and failure reasons.",
     "rates": "Rates",
     "partners": "Partners",
     "zones": "Zones",
-    "cities": "Cities",
     "partner": "Partner",
     "from": "From",
     "to": "To",
@@ -549,8 +588,6 @@
     "city": "City",
     "defaultZone": "Default zone",
     "yes": "Yes",
-    "open": "Open",
-    "openCity": "Open {city}",
     "addRate": "Add a rate",
     "editRate": "Edit rate",
     "addPartner": "Add a partner",
@@ -573,7 +610,16 @@
     "managerEmail": "Manager's e-mail",
     "managerHint": "Vytrix account of the person who hands over parcels.",
     "managerKeepHint": "Empty: the current manager is kept.",
-    "unknownManager": "No Vytrix account uses this e-mail."
+    "unknownManager": "No Vytrix account uses this e-mail.",
+    "reasons": "Failed delivery reasons",
+    "addReason": "Add a reason",
+    "editReason": "Edit reason",
+    "labelFr": "French label",
+    "labelEn": "English label",
+    "code": "Code",
+    "codeHint": "Lowercase letters, no space or accent.",
+    "order": "Display order",
+    "clientFault": "Buyer's fault"
   },
   "overview": {
     "title": "Dashboard",
@@ -672,7 +718,7 @@
   },
   "plans": {
     "title": "Seller plans",
-    "description": "Plans offered to sellers. A plan is archived, never deleted.",
+    "description": "Plans offered to sellers. A plan already in use is archived.",
     "name": "Name",
     "price": "Price (FCFA)",
     "free": "Free",
@@ -778,7 +824,10 @@
     "editTitle": "Edit {name}",
     "addCategory": "Add a category",
     "addBrand": "Add a brand",
-    "addUnit": "Add a unit"
+    "addUnit": "Add a unit",
+    "active": "Active",
+    "activeHint": "Off: hidden in the app.",
+    "status": "Status"
   },
   "permissions": {
     "module": {
@@ -1055,5 +1104,163 @@
       "reason": "Reason",
       "product": "Product"
     }
+  },
+  "files": {
+    "open": "Show",
+    "openNamed": "Show {name}",
+    "error": "This file could not be opened.",
+    "unsupported": "This format cannot be shown here.",
+    "download": "Download",
+    "kinds": {
+      "image": "Photo {number}",
+      "video": "Video {number}",
+      "document": "Document {number}"
+    },
+    "stages": {
+      "sent": "when sent",
+      "received": "when received"
+    }
+  },
+  "statusHistory": {
+    "show": "Show status history",
+    "hide": "Hide history",
+    "error": "The history could not be loaded.",
+    "empty": "No change recorded.",
+    "system": "Automatic"
+  },
+  "geography": {
+    "title": "Countries and cities",
+    "description": "Places offered in the app and cities open for delivery.",
+    "countries": "Countries",
+    "regions": "Regions",
+    "cities": "Cities",
+    "country": "Country",
+    "region": "Region",
+    "name": "Name",
+    "iso": "Country code",
+    "isoHint": "2 letters, for example CM.",
+    "phoneCode": "Dialling code",
+    "phoneHint": "For example +237.",
+    "currency": "Currency",
+    "currencyHint": "3 letters, for example XAF.",
+    "active": "Active",
+    "status": "Status",
+    "actions": "Actions",
+    "edit": "Edit",
+    "editTitle": "Edit {name}",
+    "addCountry": "Add a country",
+    "addRegion": "Add a region",
+    "addCity": "Add a city",
+    "open": "Open for delivery",
+    "openCity": "Open {city} for delivery",
+    "searchName": "Search a name",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "statuses": {
+    "title": "Status labels",
+    "description": "Wording and colour shown for each status, in the app and here.",
+    "resource": "Record",
+    "shown": "Shown as",
+    "code": "Code",
+    "next": "Can become",
+    "actions": "Actions",
+    "edit": "Edit",
+    "editTitle": "Edit “{name}”",
+    "reset": "Restore original",
+    "resetTitle": "Restore “{name}”?",
+    "resetHelp": "The original wording and colour come back.",
+    "labelFr": "French text",
+    "labelEn": "English text",
+    "color": "Colour",
+    "colorHint": "Empty: usual colour.",
+    "error": "The statuses could not be loaded.",
+    "resources": {
+      "auction": "Auctions",
+      "bid": "Bids",
+      "checkout": "Checkouts",
+      "claim": "Claims",
+      "claimoffer": "Settlement offers",
+      "courierprofile": "Couriers",
+      "deliverycode": "Delivery codes",
+      "flashsale": "Flash sales",
+      "groupbuy": "Group buys",
+      "groupbuyjoin": "Group buy entries",
+      "inspectionrequest": "Inspections",
+      "kycsubmission": "Applications",
+      "livesession": "Live sessions",
+      "notificationcampaign": "Campaigns",
+      "offer": "Price offers",
+      "order": "Orders",
+      "payment": "Payments",
+      "payout": "Payouts",
+      "payoutbatch": "Payout batches",
+      "product": "Products",
+      "referral": "Referrals",
+      "refund": "Refunds",
+      "report": "Reports",
+      "returnrequest": "Returns",
+      "review": "Reviews",
+      "reviewreport": "Review reports",
+      "sanction": "Sanctions",
+      "sanctionappeal": "Appeals",
+      "sellerprofile": "Sellers",
+      "shipment": "Shipments",
+      "shipmentleg": "Legs",
+      "shop": "Shops",
+      "stockreservation": "Stock reservations",
+      "subscription": "Subscriptions",
+      "supportticket": "Support tickets",
+      "user": "Accounts",
+      "video": "Videos",
+      "wallet": "Wallets",
+      "withdrawal": "Withdrawals"
+    }
+  },
+  "applications": {
+    "title": "Application types",
+    "description": "Who can apply, and what each must provide.",
+    "types": "Types",
+    "fields": "Requested documents and information",
+    "fieldsOf": "Application type",
+    "nameFr": "French name",
+    "nameEn": "English name",
+    "code": "Code",
+    "key": "Code",
+    "codeHint": "Lowercase letters, no space or accent.",
+    "subject": "Profile",
+    "subjectHint": "For example seller, courier or relay_point.",
+    "help": "Help shown to the applicant",
+    "effect": "Effect of approval",
+    "effects": {
+      "none": "No automatic effect",
+      "seller_tier": "Grants a seller tier"
+    },
+    "tier": "Seller tier",
+    "tierHint": "2 or 3, only when approval grants a tier.",
+    "order": "Display order",
+    "active": "Active",
+    "status": "Status",
+    "actions": "Actions",
+    "edit": "Edit",
+    "editTitle": "Edit “{name}”",
+    "addType": "Add a type",
+    "addField": "Add a request",
+    "labelFr": "French label",
+    "labelEn": "English label",
+    "kind": "Kind",
+    "kinds": {
+      "document": "Document or photo",
+      "text": "Text",
+      "number": "Number",
+      "choice": "Choice from a list"
+    },
+    "choices": "Choices",
+    "choicesHint": "One choice per line, only for a list.",
+    "required": "Required",
+    "sensitive": "Sensitive data",
+    "sensitiveHint": "The file is encrypted before it is stored.",
+    "yes": "Yes",
+    "no": "No"
   }
 }

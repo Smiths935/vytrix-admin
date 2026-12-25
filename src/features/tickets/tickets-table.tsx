@@ -1,10 +1,12 @@
 'use client';
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useStaffAction } from '@/components/data/action-dialog';
 import { MessageThread } from '@/components/data/details';
 import { ResourceTable, type Column } from '@/components/data/resource-table';
 import { StatusBadge } from '@/components/data/status-badge';
+import { StatusHistory } from '@/components/data/status-history';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -15,7 +17,9 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { staffMeQuery } from '@/features/auth/api';
 import { OrderButton } from '@/features/orders/order-dialog';
+import { useStatusOptions } from '@/hooks/use-status';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
@@ -30,6 +34,7 @@ function TicketDialog({ initial, onClose }: { initial: Ticket; onClose: () => vo
   const [ticket, setTicket] = useState(initial);
   const [body, setBody] = useState('');
   const { run, busy } = useStaffAction([KEY]);
+  const { data: me } = useQuery(staffMeQuery);
 
   async function reply(e: React.FormEvent) {
     e.preventDefault();
@@ -47,6 +52,19 @@ function TicketDialog({ initial, onClose }: { initial: Ticket; onClose: () => vo
       });
       setBody('');
     });
+  }
+
+  async function take() {
+    await run(async () =>
+      setTicket(
+        unwrap(
+          await api.POST('/api/v1/admin/tickets/{id}/assign/', {
+            params: { path: { id: ticket.id } },
+            body: {}
+          })
+        )
+      )
+    );
   }
 
   async function resolve() {
@@ -68,8 +86,13 @@ function TicketDialog({ initial, onClose }: { initial: Ticket; onClose: () => vo
           <DialogDescription>{ticket.user_email}</DialogDescription>
         </DialogHeader>
         <div className='flex flex-wrap items-center gap-2'>
-          <StatusBadge status={ticket.current_status} />
-          {ticket.order && <OrderButton id={ticket.order.id} label={t('openOrder')} />}
+          <StatusBadge status={ticket.current_status} resource='supportticket' />
+          {ticket.order && <OrderButton id={ticket.order.id} label={ticket.order_number} />}
+          {ticket.current_status !== 'resolved' && ticket.assigned_to?.id !== me?.id && (
+            <Button size='sm' variant='outline' disabled={busy} onClick={take}>
+              {t('take')}
+            </Button>
+          )}
           {ticket.current_status !== 'resolved' && (
             <Button size='sm' variant='outline' disabled={busy} onClick={resolve}>
               {t('resolve')}
@@ -85,7 +108,8 @@ function TicketDialog({ initial, onClose }: { initial: Ticket; onClose: () => vo
               dateStyle: 'short',
               timeStyle: 'short'
             }),
-            staff: m.author_role === 'staff'
+            staff: m.author_role === 'staff',
+            attachments: m.attachments
           }))}
         />
         {ticket.current_status !== 'resolved' ? (
@@ -99,6 +123,7 @@ function TicketDialog({ initial, onClose }: { initial: Ticket; onClose: () => vo
         ) : (
           <p className='text-muted-foreground text-xs'>{t('closed')}</p>
         )}
+        <StatusHistory resource='supportticket' id={ticket.id} />
       </DialogContent>
     </Dialog>
   );
@@ -106,7 +131,6 @@ function TicketDialog({ initial, onClose }: { initial: Ticket; onClose: () => vo
 
 export function TicketsTable() {
   const t = useTranslations('tickets');
-  const ts = useTranslations('status');
   const format = useFormatter();
   const [current, setCurrent] = useState<Ticket | null>(null);
   const columns: Column<Ticket>[] = [
@@ -118,9 +142,10 @@ export function TicketsTable() {
     { header: t('subject'), cell: (k) => k.subject },
     { header: t('category'), cell: (k) => k.category },
     { header: t('user'), cell: (k) => k.user_email },
+    { header: t('assignedTo'), cell: (k) => k.assigned_to?.full_name || '—' },
     {
       header: t('status'),
-      cell: (k) => <StatusBadge status={k.current_status} />
+      cell: (k) => <StatusBadge status={k.current_status} resource='supportticket' />
     },
     {
       header: t('actions'),
@@ -143,7 +168,7 @@ export function TicketsTable() {
             name: 'status',
             label: t('status'),
             initial: 'open',
-            options: ['open', 'pending', 'resolved'].map((value) => ({ value, label: ts(value) }))
+            options: useStatusOptions('supportticket', ['open', 'pending', 'resolved'])
           }
         ]}
         fetchPage={async (query) =>

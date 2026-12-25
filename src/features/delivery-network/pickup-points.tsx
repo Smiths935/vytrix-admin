@@ -1,5 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
+import { DeleteButton } from '@/components/data/delete-button';
 import { RecordDialog, type RecordField } from '@/components/data/record-dialog';
 import { ResourceTable, type Column } from '@/components/data/resource-table';
 import { Section } from '@/components/data/section';
@@ -95,21 +96,34 @@ export function PickupPoints({ refs }: { refs: References }) {
     {
       header: t('actions'),
       cell: (p) => (
-        <RecordDialog<Form>
-          label={t('edit')}
-          title={t('editPoint')}
-          fields={fields(true)}
-          initial={{ ...p, hours: hoursToText(p.opening_hours) }}
-          invalidate={[KEY]}
-          onSave={async (form) =>
-            unwrap(
-              await api.PATCH('/api/v1/admin/pickup-points/{id}/', {
-                params: { path: { id: p.id } },
-                body: await toInput(form, p)
-              })
-            )
-          }
-        />
+        <div className='flex gap-2'>
+          <RecordDialog<Form>
+            label={t('edit')}
+            title={t('editPoint')}
+            fields={fields(true)}
+            initial={{ ...p, hours: hoursToText(p.opening_hours) }}
+            invalidate={[KEY]}
+            onSave={async (form) =>
+              unwrap(
+                await api.PATCH('/api/v1/admin/pickup-points/{id}/', {
+                  params: { path: { id: p.id } },
+                  body: await toInput(form, p)
+                })
+              )
+            }
+          />
+          <DeleteButton
+            name={p.name}
+            invalidate={[KEY]}
+            onDelete={async () =>
+              unwrap(
+                await api.DELETE('/api/v1/admin/pickup-points/{id}/', {
+                  params: { path: { id: p.id } }
+                })
+              )
+            }
+          />
+        </div>
       )
     }
   ];

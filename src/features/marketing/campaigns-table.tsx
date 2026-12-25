@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ActionDialog } from '@/components/data/action-dialog';
+import { DeleteButton } from '@/components/data/delete-button';
 import { RecordDialog, type RecordField } from '@/components/data/record-dialog';
 import { ResourceTable, type Column } from '@/components/data/resource-table';
 import { StatusBadge } from '@/components/data/status-badge';
@@ -155,7 +156,10 @@ export function CampaignsTable() {
           : '—'
     },
     { header: t('sentCount'), cell: (c) => c.sent_count },
-    { header: t('status'), cell: (c) => <StatusBadge status={c.current_status} /> },
+    {
+      header: t('status'),
+      cell: (c) => <StatusBadge status={c.current_status} resource='notificationcampaign' />
+    },
     {
       header: t('actions'),
       cell: (c) => (
@@ -178,6 +182,17 @@ export function CampaignsTable() {
                 }
               />
               <ScheduleButton campaign={c} />
+              <DeleteButton
+                name={c.title}
+                invalidate={[KEY]}
+                onDelete={async () =>
+                  unwrap(
+                    await api.DELETE('/api/v1/admin/campaigns/{id}/', {
+                      params: { path: { id: c.id } }
+                    })
+                  )
+                }
+              />
             </>
           )}
           {['draft', 'scheduled'].includes(c.current_status) && <CancelButton campaign={c} />}

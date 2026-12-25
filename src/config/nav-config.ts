@@ -106,6 +106,14 @@ export const navGroups: NavGroup[] = [
         isActive: false,
         access: { permission: 'partner.manage' },
         items: []
+      },
+      {
+        title: 'Geography',
+        url: '/dashboard/geography',
+        icon: 'share',
+        isActive: false,
+        access: { permission: 'partner.manage' },
+        items: []
       }
     ]
   },
@@ -216,6 +224,14 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
+        title: 'Applications',
+        url: '/dashboard/applications',
+        icon: 'forms',
+        isActive: false,
+        access: { permission: 'application.manage' },
+        items: []
+      },
+      {
         title: 'Shops',
         url: '/dashboard/shops',
         icon: 'product',
@@ -236,7 +252,7 @@ export const navGroups: NavGroup[] = [
         url: '/dashboard/sanctions',
         icon: 'warning',
         isActive: false,
-        access: { permission: 'sanction.apply' },
+        access: { permission: 'sanction.apply', feature: 'sanctions' },
         items: []
       }
     ]
@@ -272,6 +288,14 @@ export const navGroups: NavGroup[] = [
         title: 'Emails',
         url: '/dashboard/emails',
         icon: 'send',
+        isActive: false,
+        access: { permission: 'setting.manage' },
+        items: []
+      },
+      {
+        title: 'Statuses',
+        url: '/dashboard/statuses',
+        icon: 'badgeCheck',
         isActive: false,
         access: { permission: 'setting.manage' },
         items: []

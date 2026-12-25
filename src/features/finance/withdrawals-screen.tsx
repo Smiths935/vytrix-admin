@@ -80,7 +80,10 @@ function Withdrawals() {
     { header: t('amount'), cell: (w) => money(w.amount_xaf) },
     { header: t('fee'), cell: (w) => money(w.fee_xaf ?? 0) },
     { header: t('mode'), cell: (w) => t(`modes.${w.mode ?? 'manual'}`) },
-    { header: t('status'), cell: (w) => <StatusBadge status={w.current_status} /> },
+    {
+      header: t('status'),
+      cell: (w) => <StatusBadge status={w.current_status} resource='withdrawal' />
+    },
     {
       header: t('actions'),
       cell: (w) => (
@@ -128,7 +131,10 @@ function Payouts() {
       header: t('reference'),
       cell: (p) => <span className='font-mono text-xs'>{p.payout_id}</span>
     },
-    { header: t('status'), cell: (p) => <StatusBadge status={p.current_status} /> }
+    {
+      header: t('status'),
+      cell: (p) => <StatusBadge status={p.current_status} resource='payout' />
+    }
   ];
   return (
     <section className='grid gap-3'>
