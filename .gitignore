@@ -48,8 +48,3 @@ next-env.d.ts
 
 # Sentry Config File
 .env.sentry-build-plugin
-
-# cloudflare
-/.open-next/
-/.wrangler/
-.dev.vars

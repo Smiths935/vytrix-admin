@@ -1,24 +1,34 @@
 # Deployment
 
-The back-office runs on Cloudflare Workers through [OpenNext](https://opennext.js.org/cloudflare).
+The back-office runs on [Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs), built with `pnpm build`.
 
-## Cloudflare
+## Vercel
 
-- `pnpm cf:preview`: build and run the Worker locally.
-- `pnpm cf:deploy`: build and publish it (needs `wrangler login` or `CLOUDFLARE_API_TOKEN`).
+Settings are in `vercel.json`:
 
-Settings are in `wrangler.jsonc` and `open-next.config.ts`. No R2 cache: every page is rendered on demand.
+- `regions`: functions run in Frankfurt (`fra1`). Keep it next to vytrix-api: every page calls it.
+- `git.deploymentEnabled`: `main` and `dev` are never deployed.
+
+| Branch | Vercel environment | Firebase project |
+| --- | --- | --- |
+| `staging` | Production | `vytrix` |
+| `staging_yvan` | Preview | `vytrix-test` |
+
+In the project settings, set the production branch to `staging`.
 
 | Variable | When | Purpose |
 | --- | --- | --- |
-| `API_BASE_URL` | run time (Worker variable) | Public address of vytrix-api, without a trailing slash |
-| `NEXT_PUBLIC_APP_ENV` | build time | `production` for the production build only |
+| `API_BASE_URL` | run time | Public address of vytrix-api, without a trailing slash |
+| `NEXT_PUBLIC_APP_ENV` | build time | `production` for the Production environment only |
 | `NEXT_PUBLIC_FIREBASE_*` | build time | Firebase web configuration of the `vytrix` project. Required in production; leave empty in dev and preview, which use `vytrix-test` |
 | `NEXT_PUBLIC_SENTRY_*`, `SENTRY_AUTH_TOKEN` | build time | Error tracking; `NEXT_PUBLIC_SENTRY_DISABLED=true` turns it off |
 
-Before the first release:
+A change to a build time variable needs a new deployment.
 
-- The Worker is about 14 MiB uncompressed, far below the [64 MiB limit](https://developers.cloudflare.com/changelog/post/2026-09-04-increased-worker-size-limit/).
+Good to know:
+
+- The repository is private: Vercel only deploys a commit whose [author belongs to the team](https://vercel.com/docs/deployments/troubleshoot-project-collaboration).
+- A request body is limited to [4.5 MB](https://vercel.com/docs/functions/limitations#request-body-size). Files sent back by vytrix-api are streamed by the `/api/backend` proxy, so that limit does not apply to them.
 - The domain of the back-office must be listed in Firebase, Authentication, Authorized domains.
 
 ## Docker
