@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { ActionDialog } from '@/components/data/action-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { UserPoints } from '@/features/points/user-points';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 
@@ -20,7 +21,10 @@ export function PointsGiftButton({ user, email }: { user: string; email: string 
       description={t('givePointsHelp')}
       withReason
       ready={Number(points) > 0}
-      invalidate={[]}
+      invalidate={[
+        ['admin', 'users', user, 'points'],
+        ['admin', 'points']
+      ]}
       onOpen={() => {
         setPoints('');
         setKey(crypto.randomUUID());
@@ -33,6 +37,7 @@ export function PointsGiftButton({ user, email }: { user: string; email: string 
         if (error || !response.ok) unwrap({ error, response });
       }}
     >
+      <UserPoints user={user} />
       <div className='grid gap-2'>
         <Label htmlFor='gift-points'>{t('points')}</Label>
         <Input

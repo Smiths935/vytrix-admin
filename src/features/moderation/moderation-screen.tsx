@@ -4,12 +4,15 @@ import { ActionDialog } from '@/components/data/action-dialog';
 import { ResourceTable, type Column } from '@/components/data/resource-table';
 import { Section } from '@/components/data/section';
 import { StatusBadge } from '@/components/data/status-badge';
+import { useFeatures } from '@/hooks/use-features';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
 
 type S = components['schemas'];
 type Report = S['StaffReport'];
+// `live` comes with the routes of `lib/api/upcoming.ts`.
+type Target = Report['target'] | 'live';
 type ReviewReport = S['ReviewReport'];
 type Video = S['Video'];
 
@@ -79,6 +82,9 @@ function Reports() {
   const t = useTranslations('moderation');
   const day = useDay();
   const statusFilter = useStatusFilter(['open', 'acted', 'dismissed'], 'open');
+  const on = useFeatures();
+  const targets: Target[] = ['product', 'shop', 'video', 'user'];
+  if (on('lives')) targets.push('live');
   const columns: Column<Report>[] = [
     { header: t('date'), cell: (r) => day(r.created_at) },
     { header: t('target'), cell: (r) => <ReportTarget report={r} /> },
@@ -110,7 +116,7 @@ function Reports() {
           {
             name: 'target',
             label: t('target'),
-            options: (['product', 'shop', 'video', 'user'] as const).map((value) => ({
+            options: targets.map((value) => ({
               value,
               label: t(`targets.${value}`)
             }))

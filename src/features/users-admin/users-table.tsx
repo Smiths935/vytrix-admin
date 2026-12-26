@@ -1,12 +1,10 @@
 'use client';
-import { useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ActionDialog } from '@/components/data/action-dialog';
 import { ResourceTable, type Column } from '@/components/data/resource-table';
 import { StatusBadge } from '@/components/data/status-badge';
-import { Label } from '@/components/ui/label';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { WalletButton } from '@/features/finance/wallet-button';
+import { SanctionButton } from '@/features/sanctions/sanction-button';
 import { useCan } from '@/hooks/use-can';
 import { useFeatures } from '@/hooks/use-features';
 import { useStatusOptions } from '@/hooks/use-status';
@@ -16,11 +14,9 @@ import type { components } from '@/lib/api/schema';
 import { PointsGiftButton } from './points-gift-button';
 
 type User = components['schemas']['User'];
-type Cause = components['schemas']['CauseEnum'];
 type Seller = components['schemas']['UserSeller'];
 
 const KEYS = [['admin', 'users']] as const;
-const CAUSES: Cause[] = ['stock_out', 'missed_deadline', 'claim_lost', 'fraud'];
 const STATUSES = ['active', 'suspended', 'deleted'];
 
 function AccountAction({ user }: { user: User }) {
@@ -70,39 +66,6 @@ function SellerAction({ user, seller }: { user: User; seller: Seller }) {
   );
 }
 
-function SanctionAction({ user }: { user: User }) {
-  const t = useTranslations('users');
-  const ts = useTranslations('sanctions');
-  const [cause, setCause] = useState<Cause>('stock_out');
-  return (
-    <ActionDialog
-      label={t('sanction')}
-      title={t('sanction')}
-      description={`${user.email}. ${t('sanctionHelp')}`}
-      destructive
-      invalidate={[...KEYS, ['admin', 'sanctions']]}
-      onConfirm={async () =>
-        unwrap(await api.POST('/api/v1/admin/sanctions/', { body: { seller: user.id, cause } }))
-      }
-    >
-      <div className='grid gap-2'>
-        <Label htmlFor='sanction-cause'>{ts('cause')}</Label>
-        <NativeSelect
-          id='sanction-cause'
-          value={cause}
-          onChange={(e) => setCause(e.target.value as Cause)}
-        >
-          {CAUSES.map((c) => (
-            <NativeSelectOption key={c} value={c}>
-              {ts(`causes.${c}`)}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </div>
-    </ActionDialog>
-  );
-}
-
 export function UsersTable() {
   const t = useTranslations('users');
   const can = useCan();
@@ -148,7 +111,9 @@ export function UsersTable() {
             )}
             {can('user.suspend') && <AccountAction user={u} />}
             {can('user.suspend') && seller && <SellerAction user={u} seller={seller} />}
-            {on('sanctions') && can('sanction.apply') && seller && <SanctionAction user={u} />}
+            {on('sanctions') && can('sanction.apply') && seller && (
+              <SanctionButton user={u.id} email={u.email} />
+            )}
           </div>
         );
       }

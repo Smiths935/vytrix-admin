@@ -45,7 +45,9 @@
     "Emails": "E-mails",
     "Geography": "Pays et villes",
     "Applications": "Types de candidature",
-    "Statuses": "Libellés des statuts"
+    "Statuses": "Libellés des statuts",
+    "Lives": "Directs vidéo",
+    "Points": "Points de fidélité"
   },
   "common": {
     "language": "Langue",
@@ -129,7 +131,7 @@
     "activateSeller": "Activer la vente",
     "sellerHelp": "Seul l'espace vendeur est concerné, pas le compte.",
     "sanction": "Sanctionner",
-    "sanctionHelp": "Première sanction : avertissement. Récidive : suspension automatique de la vente.",
+    "sanctionHelp": "Avec « Règle automatique », les paramètres de la plateforme décident : avertissement d'abord, suspension de la vente en cas de récidive.",
     "givePoints": "Offrir des points",
     "givePointsHelp": "Geste commercial en points de fidélité, jamais en argent.",
     "points": "Nombre de points",
@@ -401,7 +403,16 @@
     },
     "seller": "Vendeur",
     "order": "Commande",
-    "frozen": "Les sanctions sont gelées pour le moment. Elles se réactivent dans les paramètres de la plateforme."
+    "frozen": "Les sanctions sont gelées pour le moment. Elles se réactivent dans les paramètres de la plateforme.",
+    "automaticType": "Règle automatique",
+    "commentLabel": "Commentaire (facultatif, lu par le vendeur)",
+    "automatic": "Automatique",
+    "manual": "Décidée par l'équipe",
+    "until": "Valable jusqu'au",
+    "noEnd": "Jusqu'à la levée",
+    "revoke": "Lever",
+    "revokeTitle": "Lever cette sanction ?",
+    "revokeHelp": "La sanction s'arrête tout de suite. Si le vendeur l'a contestée, son recours est accepté avec le même motif."
   },
   "orders": {
     "title": "Commandes",
@@ -941,7 +952,8 @@
       "product": "Produit",
       "shop": "Boutique",
       "video": "Vidéo",
-      "user": "Personne"
+      "user": "Personne",
+      "live": "Direct vidéo"
     },
     "reason": "Motif",
     "acted": "Mesure prise",
@@ -1270,5 +1282,57 @@
     "sensitiveHint": "Le fichier est chiffré avant d'être stocké.",
     "yes": "Oui",
     "no": "Non"
+  },
+  "points": {
+    "title": "Points de fidélité",
+    "description": "1 point = 1 FCFA de remise au paiement, jamais de l'argent.",
+    "off": "Les points sont fermés pour le moment. Ils se réactivent dans les paramètres de la plateforme.",
+    "loadError": "Impossible de lire les points.",
+    "outstanding": "Points en circulation",
+    "holders": "Personnes qui ont des points",
+    "movements": "Mouvements des {days} derniers jours",
+    "reason": "Origine",
+    "count": "Nombre",
+    "points": "Points",
+    "noMovement": "Aucun mouvement.",
+    "balance": "Solde : {points, plural, one {# point} other {# points}}",
+    "reasons": {
+      "referral": "Parrainage",
+      "purchase": "Achat",
+      "redeem": "Utilisés au paiement",
+      "given_back": "Rendus",
+      "expiry": "Expirés",
+      "adjustment": "Geste de Vytrix"
+    }
+  },
+  "lives": {
+    "title": "Directs vidéo",
+    "description": "Directs des boutiques : les suivre, les arrêter et retirer des commentaires.",
+    "off": "Les directs sont fermés pour le moment. Ils demandent l'activation dans les paramètres et les clés du service vidéo.",
+    "date": "Début",
+    "shop": "Boutique",
+    "liveTitle": "Titre",
+    "viewers": "Spectateurs",
+    "viewersNow": "{now} (maximum {peak})",
+    "viewersPeak": "maximum {peak}",
+    "status": "Statut",
+    "actions": "Actions",
+    "open": "Ouvrir",
+    "stop": "Arrêter le direct",
+    "stopHelp": "Le direct s'arrête pour tout le monde et le vendeur reçoit le motif.",
+    "products": "Produits présentés",
+    "noProduct": "Aucun produit.",
+    "pinned": "Mis en avant",
+    "comments": "Commentaires",
+    "commentsError": "Impossible de lire les commentaires.",
+    "noComment": "Aucun commentaire.",
+    "noName": "Sans nom",
+    "seller": "Vendeur",
+    "remove": "Retirer",
+    "removeHelp": "Son auteur ne pourra plus commenter ce direct.",
+    "confirmRemove": "Confirmer",
+    "cancel": "Annuler",
+    "previous": "Précédent",
+    "next": "Suivant"
   }
 }

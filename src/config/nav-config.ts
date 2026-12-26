@@ -151,6 +151,14 @@ export const navGroups: NavGroup[] = [
         isActive: false,
         access: { permission: 'ledger.view' },
         items: []
+      },
+      {
+        title: 'Points',
+        url: '/dashboard/points',
+        icon: 'sparkles',
+        isActive: false,
+        access: { permission: 'ledger.view', feature: 'points' },
+        items: []
       }
     ]
   },
@@ -179,6 +187,14 @@ export const navGroups: NavGroup[] = [
         icon: 'teams',
         isActive: false,
         access: { permission: 'catalog.moderate' },
+        items: []
+      },
+      {
+        title: 'Lives',
+        url: '/dashboard/lives',
+        icon: 'video',
+        isActive: false,
+        access: { permission: 'catalog.moderate', feature: 'lives' },
         items: []
       }
     ]

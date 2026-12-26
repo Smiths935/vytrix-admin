@@ -45,7 +45,9 @@
     "Emails": "E-mails",
     "Geography": "Countries and cities",
     "Applications": "Application types",
-    "Statuses": "Status labels"
+    "Statuses": "Status labels",
+    "Lives": "Live videos",
+    "Points": "Loyalty points"
   },
   "common": {
     "language": "Language",
@@ -129,7 +131,7 @@
     "activateSeller": "Activate selling",
     "sellerHelp": "Only the seller area is affected, not the account.",
     "sanction": "Sanction",
-    "sanctionHelp": "First sanction: warning. Repeat: selling is suspended automatically.",
+    "sanctionHelp": "With “Automatic rule”, the platform settings decide: a warning first, then selling is suspended if it happens again.",
     "givePoints": "Give points",
     "givePointsHelp": "Goodwill gesture in loyalty points, never in money.",
     "points": "Number of points",
@@ -401,7 +403,16 @@
     },
     "seller": "Seller",
     "order": "Order",
-    "frozen": "Sanctions are frozen for now. They can be turned back on in the platform settings."
+    "frozen": "Sanctions are frozen for now. They can be turned back on in the platform settings.",
+    "automaticType": "Automatic rule",
+    "commentLabel": "Comment (optional, read by the seller)",
+    "automatic": "Automatic",
+    "manual": "Decided by the team",
+    "until": "Valid until",
+    "noEnd": "Until lifted",
+    "revoke": "Lift",
+    "revokeTitle": "Lift this sanction?",
+    "revokeHelp": "The sanction ends right away. If the seller contested it, the appeal is accepted with the same reason."
   },
   "orders": {
     "title": "Orders",
@@ -941,7 +952,8 @@
       "product": "Product",
       "shop": "Shop",
       "video": "Video",
-      "user": "Person"
+      "user": "Person",
+      "live": "Live video"
     },
     "reason": "Reason",
     "acted": "Action taken",
@@ -1270,5 +1282,57 @@
     "sensitiveHint": "The file is encrypted before it is stored.",
     "yes": "Yes",
     "no": "No"
+  },
+  "points": {
+    "title": "Loyalty points",
+    "description": "1 point = 1 FCFA off at checkout, never money.",
+    "off": "Points are closed for now. They can be turned on in the platform settings.",
+    "loadError": "Could not load the points.",
+    "outstanding": "Points in circulation",
+    "holders": "People holding points",
+    "movements": "Movements of the last {days} days",
+    "reason": "Origin",
+    "count": "Count",
+    "points": "Points",
+    "noMovement": "No movement.",
+    "balance": "Balance: {points, plural, one {# point} other {# points}}",
+    "reasons": {
+      "referral": "Referral",
+      "purchase": "Purchase",
+      "redeem": "Used at checkout",
+      "given_back": "Given back",
+      "expiry": "Expired",
+      "adjustment": "Gift from Vytrix"
+    }
+  },
+  "lives": {
+    "title": "Live videos",
+    "description": "Shop lives: follow them, stop them and remove comments.",
+    "off": "Lives are closed for now. They need to be turned on in the settings, with the keys of the video service.",
+    "date": "Start",
+    "shop": "Shop",
+    "liveTitle": "Title",
+    "viewers": "Viewers",
+    "viewersNow": "{now} (peak {peak})",
+    "viewersPeak": "peak {peak}",
+    "status": "Status",
+    "actions": "Actions",
+    "open": "Open",
+    "stop": "Stop the live",
+    "stopHelp": "The live ends for everyone and the seller receives the reason.",
+    "products": "Products shown",
+    "noProduct": "No product.",
+    "pinned": "Highlighted",
+    "comments": "Comments",
+    "commentsError": "Could not load the comments.",
+    "noComment": "No comment.",
+    "noName": "No name",
+    "seller": "Seller",
+    "remove": "Remove",
+    "removeHelp": "The author will no longer be able to comment on this live.",
+    "confirmRemove": "Confirm",
+    "cancel": "Cancel",
+    "previous": "Previous",
+    "next": "Next"
   }
 }
