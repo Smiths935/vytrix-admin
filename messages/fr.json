@@ -198,8 +198,11 @@
     "yes": "Oui",
     "no": "Non",
     "unset": "Désactivé",
-    "unsetHelp": "Laisser vide pour désactiver",
-    "label": "Réglage"
+    "unsetHelp": "Peut rester vide",
+    "label": "Réglage",
+    "unsetUrl": "Non renseigné",
+    "required": "Ce réglage ne peut pas être vide.",
+    "tooLow": "La valeur minimale est {minimum}."
   },
   "action": {
     "reason": "Motif (obligatoire)",
@@ -482,7 +485,8 @@
     "order": "Commande",
     "shop": "Boutique",
     "failures": "Échecs de livraison",
-    "proof": "Preuve de livraison"
+    "proof": "Preuve de livraison",
+    "failurePhoto": "Photo de l'échec"
   },
   "claims": {
     "title": "Réclamations et retours",
@@ -958,7 +962,9 @@
     "removeVideo": "Retirer la vidéo",
     "removeVideoHelp": "La vidéo n'est plus visible. Le vendeur ne peut pas la remettre lui-même.",
     "restoreVideo": "Remettre la vidéo",
-    "restoreVideoHelp": "La vidéo redevient visible par tous."
+    "restoreVideoHelp": "La vidéo redevient visible par tous.",
+    "reporter": "Signalé par",
+    "targetUnnamed": "Nom introuvable"
   },
   "promoCodes": {
     "status": "Statut",
@@ -1031,7 +1037,8 @@
     "bids": "Offres",
     "cancel": "Annuler la vente",
     "cancelGroupHelp": "Tous les participants sont remboursés dans leur portefeuille et le stock revient au vendeur.",
-    "cancelAuctionHelp": "L'argent du meilleur enchérisseur est débloqué et l'article revient au vendeur."
+    "cancelAuctionHelp": "L'argent du meilleur enchérisseur est débloqué et l'article revient au vendeur.",
+    "shop": "Boutique"
   },
   "inspections": {
     "status": "Statut",

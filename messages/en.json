@@ -198,8 +198,11 @@
     "yes": "Yes",
     "no": "No",
     "unset": "Disabled",
-    "unsetHelp": "Leave empty to disable",
-    "label": "Setting"
+    "unsetHelp": "Can be left empty",
+    "label": "Setting",
+    "unsetUrl": "Not set",
+    "required": "This setting cannot be empty.",
+    "tooLow": "The minimum value is {minimum}."
   },
   "action": {
     "reason": "Reason (required)",
@@ -482,7 +485,8 @@
     "order": "Order",
     "shop": "Shop",
     "failures": "Failed deliveries",
-    "proof": "Proof of delivery"
+    "proof": "Proof of delivery",
+    "failurePhoto": "Photo of the failed delivery"
   },
   "claims": {
     "title": "Claims and returns",
@@ -958,7 +962,9 @@
     "removeVideo": "Remove video",
     "removeVideoHelp": "The video is no longer visible. The seller cannot put it back.",
     "restoreVideo": "Restore video",
-    "restoreVideoHelp": "The video becomes visible to everyone again."
+    "restoreVideoHelp": "The video becomes visible to everyone again.",
+    "reporter": "Reported by",
+    "targetUnnamed": "Name not found"
   },
   "promoCodes": {
     "status": "Status",
@@ -1031,7 +1037,8 @@
     "bids": "Bids",
     "cancel": "Cancel sale",
     "cancelGroupHelp": "All participants are refunded to their wallet and the stock goes back to the seller.",
-    "cancelAuctionHelp": "The highest bidder's money is released and the item goes back to the seller."
+    "cancelAuctionHelp": "The highest bidder's money is released and the item goes back to the seller.",
+    "shop": "Shop"
   },
   "inspections": {
     "status": "Status",

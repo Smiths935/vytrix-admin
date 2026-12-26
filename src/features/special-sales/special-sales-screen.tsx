@@ -39,6 +39,7 @@ function GroupBuys() {
   const { date, statusFilter } = useSaleTable();
   const columns: Column<GroupBuy>[] = [
     { header: t('product'), cell: (g) => g.title },
+    { header: t('shop'), cell: (g) => g.shop_name },
     { header: t('normalPrice'), cell: (g) => money(g.price_xaf) },
     { header: t('groupPrice'), cell: (g) => money(g.group_price_xaf) },
     { header: t('joined'), cell: (g) => `${g.units_joined} / ${g.min_units}` },
@@ -88,6 +89,7 @@ function Auctions() {
   const { date, statusFilter } = useSaleTable();
   const columns: Column<Auction>[] = [
     { header: t('product'), cell: (a) => a.title },
+    { header: t('shop'), cell: (a) => a.shop_name },
     { header: t('startPrice'), cell: (a) => money(a.start_price_xaf) },
     {
       header: t('currentBid'),

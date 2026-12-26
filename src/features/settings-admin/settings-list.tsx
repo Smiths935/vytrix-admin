@@ -21,7 +21,14 @@ import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
 
-type Setting = components['schemas']['Setting'];
+type Setting = components['schemas']['Setting'] & {
+  // Sent by vytrix-api since 2026-12-26; absent from an older API, which then decides alone.
+  nullable?: boolean;
+  minimum?: number;
+};
+
+const canBeEmpty = (s: Setting) => s.nullable ?? s.default === null;
+
 /** Text sent back to the API as the setting's own type; throws when it does not fit. */
 function parse(raw: string, type: string): unknown {
   const text = raw.trim();
@@ -34,6 +41,7 @@ function parse(raw: string, type: string): unknown {
   if (text === '') return null;
   if (type === 'int') return int(text);
   if (type === 'int_list') return text.split(',').map(int);
+  if (type === 'url') return text;
   return text.replace(',', '.');
 }
 
@@ -50,8 +58,10 @@ export function SettingsList() {
     // Tells which features are frozen: the menu follows at once.
     staffMeQuery.queryKey
   ]);
-  const show = (v: unknown) =>
-    typeof v === 'boolean' ? (v ? t('yes') : t('no')) : toDraft(v) || t('unset');
+  const show = ({ value, type }: Setting) => {
+    if (typeof value === 'boolean') return value ? t('yes') : t('no');
+    return toDraft(value) || t(type === 'url' ? 'unsetUrl' : 'unset');
+  };
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const { data, isLoading } = useQuery({
@@ -65,6 +75,15 @@ export function SettingsList() {
       value = parse(draft, s.type);
     } catch {
       toast.error(t('invalid'));
+      return;
+    }
+    if (value === null && s.nullable === false) {
+      toast.error(t('required'));
+      return;
+    }
+    const { minimum } = s;
+    if (minimum !== undefined && [value].flat().some((v) => typeof v === 'number' && v < minimum)) {
+      toast.error(t('tooLow', { minimum }));
       return;
     }
     const saved = await run(async () =>
@@ -113,14 +132,15 @@ export function SettingsList() {
                   ) : (
                     <Input
                       aria-label={s.description}
-                      placeholder={s.default === null ? t('unsetHelp') : undefined}
+                      placeholder={canBeEmpty(s) ? t('unsetHelp') : undefined}
+                      required={!canBeEmpty(s)}
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
                     />
                   )
                 ) : (
                   <span className='flex items-center gap-2'>
-                    {show(s.value)}
+                    {show(s)}
                     {s.customized && <Badge variant='outline'>{t('customized')}</Badge>}
                   </span>
                 )}

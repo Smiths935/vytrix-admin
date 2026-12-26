@@ -1,18 +1,17 @@
 'use client';
-import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ActionDialog } from '@/components/data/action-dialog';
 import { ResourceTable, type Column } from '@/components/data/resource-table';
 import { Section } from '@/components/data/section';
 import { StatusBadge } from '@/components/data/status-badge';
-import { useCan } from '@/hooks/use-can';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
 
 type S = components['schemas'];
-type Report = S['Report'];
-type ReviewReport = S['ReviewReport'];
+type Report = S['StaffReport'];
+// `reporter_email` is sent by vytrix-api since 2026-12-26.
+type ReviewReport = S['ReviewReport'] & { reporter_email?: string };
 type Video = S['Video'];
 
 const REPORTS_KEY = ['admin', 'reports'] as const;
@@ -36,25 +35,20 @@ function useStatusFilter(statuses: string[], initial?: string) {
   };
 }
 
-/** The API only gives the id of the reported item; a person can still be named by e-mail. */
 function ReportTarget({ report }: { report: Report }) {
   const t = useTranslations('moderation');
-  const can = useCan();
-  const { data } = useQuery({
-    queryKey: ['admin', 'users', report.target_id],
-    enabled: report.target === 'user' && can('user.view'),
-    queryFn: async () =>
-      unwrap(
-        await api.GET('/api/v1/admin/users/{id}/', { params: { path: { id: report.target_id } } })
-      )
-  });
   return (
-    <div className='grid'>
-      <span>{t(`targets.${report.target}`)}</span>
-      {data ? (
-        <span className='text-muted-foreground text-xs'>{data.email}</span>
+    <div className='grid max-w-xs whitespace-normal'>
+      <span className='text-muted-foreground text-xs'>{t(`targets.${report.target}`)}</span>
+      {report.target_name ? (
+        <span className='break-words'>{report.target_name}</span>
       ) : (
-        <code className='text-muted-foreground text-xs select-all'>{report.target_id}</code>
+        <>
+          <span className='text-muted-foreground italic'>{t('targetUnnamed')}</span>
+          <code className='text-muted-foreground text-xs break-all select-all'>
+            {report.target_id}
+          </code>
+        </>
       )}
     </div>
   );
@@ -90,6 +84,7 @@ function Reports() {
     { header: t('date'), cell: (r) => day(r.created_at) },
     { header: t('target'), cell: (r) => <ReportTarget report={r} /> },
     { header: t('reason'), cell: (r) => <p className='max-w-md whitespace-normal'>{r.reason}</p> },
+    { header: t('reporter'), cell: (r) => r.reporter_email },
     {
       header: t('status'),
       cell: (r) => <StatusBadge status={r.current_status} resource='report' />
@@ -163,6 +158,9 @@ function ReviewReports() {
       header: t('review'),
       cell: ({ review }) => (
         <div className='grid max-w-md gap-1 whitespace-normal'>
+          <span>
+            {review.product.title} · {review.shop.name}
+          </span>
           <span className='text-muted-foreground text-xs'>
             {review.reviewer} · {t('rating', { rating: review.rating })}
           </span>
@@ -185,6 +183,7 @@ function ReviewReports() {
       )
     },
     { header: t('reason'), cell: (r) => <p className='max-w-xs whitespace-normal'>{r.reason}</p> },
+    { header: t('reporter'), cell: (r) => r.reporter_email ?? '—' },
     {
       header: t('status'),
       cell: (r) => <StatusBadge status={r.current_status} resource='reviewreport' />
