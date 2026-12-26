@@ -60,9 +60,9 @@ function Comments({ live }: { live: Live }) {
           <li key={m.id} className='flex items-start justify-between gap-2 rounded-md border p-2'>
             <div className='min-w-0'>
               <p className='text-muted-foreground flex items-center gap-2 text-xs'>
-                {m.author_name || t('noName')}
+                <span>{m.author_name || t('noName')}</span>
                 {m.is_seller && <Badge variant='outline'>{t('seller')}</Badge>}
-                {format.dateTime(new Date(m.created_at), { timeStyle: 'short' })}
+                <span>{format.dateTime(new Date(m.created_at), { timeStyle: 'short' })}</span>
               </p>
               <p className='break-words'>{m.body}</p>
               {asked === m.id && <p className='text-destructive text-xs'>{t('removeHelp')}</p>}
