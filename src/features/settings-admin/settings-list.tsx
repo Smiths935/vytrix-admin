@@ -21,13 +21,7 @@ import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
 
-type Setting = components['schemas']['Setting'] & {
-  // Sent by vytrix-api since 2026-12-26; absent from an older API, which then decides alone.
-  nullable?: boolean;
-  minimum?: number;
-};
-
-const canBeEmpty = (s: Setting) => s.nullable ?? s.default === null;
+type Setting = components['schemas']['Setting'];
 
 /** Text sent back to the API as the setting's own type; throws when it does not fit. */
 function parse(raw: string, type: string): unknown {
@@ -37,7 +31,7 @@ function parse(raw: string, type: string): unknown {
     return Number(value);
   };
   if (type === 'bool') return text === 'true';
-  // Empty = rule disabled; the API refuses it on settings that must have a value.
+  // Empty = rule disabled; refused on settings that must have a value (`nullable`).
   if (text === '') return null;
   if (type === 'int') return int(text);
   if (type === 'int_list') return text.split(',').map(int);
@@ -77,12 +71,12 @@ export function SettingsList() {
       toast.error(t('invalid'));
       return;
     }
-    if (value === null && s.nullable === false) {
+    if (value === null && !s.nullable) {
       toast.error(t('required'));
       return;
     }
     const { minimum } = s;
-    if (minimum !== undefined && [value].flat().some((v) => typeof v === 'number' && v < minimum)) {
+    if ([value].flat().some((v) => typeof v === 'number' && v < minimum)) {
       toast.error(t('tooLow', { minimum }));
       return;
     }
@@ -132,8 +126,8 @@ export function SettingsList() {
                   ) : (
                     <Input
                       aria-label={s.description}
-                      placeholder={canBeEmpty(s) ? t('unsetHelp') : undefined}
-                      required={!canBeEmpty(s)}
+                      placeholder={s.nullable ? t('unsetHelp') : undefined}
+                      required={!s.nullable}
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
                     />

@@ -126,9 +126,7 @@ function ShipmentDialog({ initial, onClose }: { initial: Shipment; onClose: () =
   const format = useFormatter();
   const can = useCan();
   const [shipment, setShipment] = useState(initial);
-  // `photo_file` is sent by vytrix-api since 2026-12-26.
-  const failures: (components['schemas']['DeliveryFailure'] & { photo_file?: string | null })[] =
-    shipment.failures;
+  const { failures } = shipment;
   const date = (iso: string) =>
     format.dateTime(new Date(iso), { dateStyle: 'short', timeStyle: 'short' });
   const couriers = useQuery({

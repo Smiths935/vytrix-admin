@@ -964,7 +964,7 @@
     "restoreVideo": "Remettre la vidéo",
     "restoreVideoHelp": "La vidéo redevient visible par tous.",
     "reporter": "Signalé par",
-    "targetUnnamed": "Nom introuvable"
+    "targetGone": "N'existe plus"
   },
   "promoCodes": {
     "status": "Statut",

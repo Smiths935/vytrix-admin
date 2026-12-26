@@ -2083,6 +2083,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/chat/ticket/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Demander un ticket juste avant chaque connexion au chat, y compris une reconnexion. */
+    post: operations['chat_ticket_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/checkouts/': {
     parameters: {
       query?: never;
@@ -3004,7 +3021,8 @@ export interface paths {
     delete: operations['me_followed_shops_destroy'];
     options?: never;
     head?: never;
-    patch?: never;
+    /** @description Choisir ses notifications pour cette boutique. */
+    patch: operations['me_followed_shops_partial_update'];
     trace?: never;
   };
   '/api/v1/me/group-buys/': {
@@ -3882,6 +3900,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/searches/suggestions/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Suggestions pendant la frappe. Attendre 300 ms sans frappe avant d'appeler. */
+    get: operations['searches_suggestions_retrieve'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/seller/auctions/': {
     parameters: {
       query?: never;
@@ -4649,6 +4684,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/seller/shops/{id}/shipping-zones/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Vendeur : zones ou cette boutique accepte d'expedier. */
+    get: operations['seller_shops_shipping_zones_retrieve'];
+    /** @description Vendeur : zones ou cette boutique accepte d'expedier. */
+    put: operations['seller_shops_shipping_zones_update'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/seller/shops/{id}/stats/': {
     parameters: {
       query?: never;
@@ -5325,6 +5378,11 @@ export interface components {
       zone?: string | null;
       /** Format: uuid */
       pickup_point?: string | null;
+      /**
+       * @description Une cle par intention : la renvoyer rend la meme offre, sans repayer.
+       * @default
+       */
+      idempotency_key: string;
     };
     /**
      * @description * `leading` - En tete
@@ -5491,6 +5549,12 @@ export interface components {
     CharacteristicRequest: {
       name: string;
       value: string;
+    };
+    ChatTicket: {
+      /** @description A mettre dans `ws/chat/?ticket=`. Sert une fois. */
+      ticket: string;
+      /** @description Secondes avant qu'il ne serve plus. */
+      expires_in: number;
     };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     Checkout: {
@@ -5877,6 +5941,8 @@ export interface components {
       /** Format: date-time */
       at: string;
       details: string;
+      /** @description Photo du passage, a lire avec le jeton de l'equipe. */
+      photo_file: string | null;
     };
     /**
      * @description * `in_app` - Dans l'application
@@ -5941,6 +6007,11 @@ export interface components {
       params?: {
         [key: string]: unknown;
       };
+    };
+    /** @description Ou part le colis, sans de quoi joindre l'acheteur ni trouver sa porte. */
+    Destination: {
+      city: string;
+      neighborhood: string;
     };
     DeviceRequest: {
       expo_token: string;
@@ -6036,6 +6107,11 @@ export interface components {
       reason: string;
       /** @default  */
       details: string;
+      /**
+       * Format: uuid
+       * @description Preuve du passage : fichier depose sur /media/ par ce livreur.
+       */
+      photo?: string | null;
     };
     FeatureShopRequest: {
       /** @description Jours a la une ; 0 retire la boutique de la une. */
@@ -6084,6 +6160,39 @@ export interface components {
      * @enum {string}
      */
     FlashSaleStatusEnum: 'scheduled' | 'live' | 'ended' | 'cancelled';
+    /**
+     * @description Notifications de CETTE boutique. Le choix general « boutiques » de
+     *     /me/notification-preferences/ passe avant : coupe la-bas, rien n'arrive.
+     */
+    FollowChoices: {
+      notify_products?: boolean;
+      notify_offers?: boolean;
+      notify_lives?: boolean;
+    };
+    /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
+    FollowedShop: {
+      /** Format: uuid */
+      readonly id: string;
+      name: string;
+      readonly slug: string;
+      description?: string;
+      phone?: string;
+      city: components['schemas']['CityLink'];
+      readonly city_name: string;
+      readonly logo_url: string | null;
+      readonly cover_url: string | null;
+      /** @description Boutique a la une en ce moment. */
+      readonly is_featured: boolean;
+      /** @description Badge « vendeur certifie » : identite verifiee. Ne bloque jamais la vente. */
+      readonly is_certified: boolean;
+      readonly current_status: components['schemas']['ShopStatusEnum'];
+      /** Format: decimal */
+      readonly rating_avg: string | null;
+      readonly rating_count: number;
+      /** @description Lien web a partager ; null si la boutique n'est pas en ligne ou si l'adresse n'est pas reglee (`share.base_url`). */
+      readonly share_url: string | null;
+      readonly notifications: components['schemas']['FollowChoices'];
+    };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     GroupBuy: {
       /** Format: uuid */
@@ -6254,6 +6363,11 @@ export interface components {
       zone?: string | null;
       /** Format: uuid */
       pickup_point?: string | null;
+      /**
+       * @description Une cle par intention : la renvoyer rend la meme participation, sans repayer.
+       * @default
+       */
+      idempotency_key: string;
     };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     KycAnswer: {
@@ -7073,6 +7187,21 @@ export interface components {
        */
       previous?: string | null;
       results: components['schemas']['FailureReasonAdmin'][];
+    };
+    PaginatedFollowedShopList: {
+      /** @example 123 */
+      count: number;
+      /**
+       * Format: uri
+       * @example http://api.example.org/accounts/?page=4
+       */
+      next?: string | null;
+      /**
+       * Format: uri
+       * @example http://api.example.org/accounts/?page=2
+       */
+      previous?: string | null;
+      results: components['schemas']['FollowedShop'][];
     };
     PaginatedGroupBuyList: {
       /** @example 123 */
@@ -7935,6 +8064,15 @@ export interface components {
       /** Format: date-time */
       ends_at?: string;
     };
+    /**
+     * @description Notifications de CETTE boutique. Le choix general « boutiques » de
+     *     /me/notification-preferences/ passe avant : coupe la-bas, rien n'arrive.
+     */
+    PatchedFollowChoicesRequest: {
+      notify_products?: boolean;
+      notify_offers?: boolean;
+      notify_lives?: boolean;
+    };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     PatchedKycFieldAdminRequest: {
       /** Format: uuid */
@@ -8536,6 +8674,8 @@ export interface components {
       /** Format: decimal */
       readonly rating_avg: string | null;
       readonly rating_count: number;
+      /** @description Lien web a partager ; null si le produit n'est pas en ligne ou si l'adresse n'est pas reglee (`share.base_url`). */
+      readonly share_url: string | null;
       /** Format: date-time */
       readonly created_at: string;
     };
@@ -8988,6 +9128,8 @@ export interface components {
       /** Format: uuid */
       readonly id: string;
       readonly review: components['schemas']['Review'];
+      /** Format: email */
+      readonly reporter_email: string;
       reason: string;
       current_status?: components['schemas']['ReviewReportStatusEnum'];
       /** Format: date-time */
@@ -9115,7 +9257,10 @@ export interface components {
       kyc_tier: number;
       missing: string[];
     };
-    /** @description Le vendeur voit aussi ce qu'il touchera. */
+    /**
+     * @description Le vendeur voit aussi ce qu'il touchera, mais ni le telephone ni la position de l'acheteur :
+     *     il lui ecrit par la messagerie, et seul le livreur qui a la course doit le trouver.
+     */
     SellerOrder: {
       /** Format: uuid */
       readonly id: string;
@@ -9134,7 +9279,7 @@ export interface components {
       /** Format: int64 */
       platform_discount_xaf?: number;
       points_used?: number;
-      address_snapshot: unknown;
+      readonly address_snapshot: components['schemas']['Destination'];
       /** Format: date-time */
       ship_by?: string | null;
       /** Format: date-time */
@@ -9177,6 +9322,10 @@ export interface components {
       default: unknown;
       type: string;
       description: string;
+      /** @description Vrai : peut etre vide (regle desactivee). */
+      nullable: boolean;
+      /** @description Plus petite valeur d'un nombre entier. */
+      minimum: number;
       customized: boolean;
     };
     SettingInputRequest: {
@@ -9244,6 +9393,22 @@ export interface components {
        */
       pickup_point?: string | null;
     };
+    ShippingZone: {
+      readonly zone: components['schemas']['DeliveryZoneLink'];
+      /** @description Vrai aussi pour toutes si `everywhere`. */
+      selected: boolean;
+      /** @description Port le moins cher ; null si plus aucun tarif n'y mene. */
+      from_fee_xaf: number | null;
+    };
+    ShippingZones: {
+      /** @description Aucun choix fait : livre partout. */
+      everywhere: boolean;
+      zones: components['schemas']['ShippingZone'][];
+    };
+    ShippingZonesInputRequest: {
+      /** @description Toutes les zones gardees ; liste vide = partout. */
+      zones: string[];
+    };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     Shop: {
       /** Format: uuid */
@@ -9264,6 +9429,8 @@ export interface components {
       /** Format: decimal */
       readonly rating_avg: string | null;
       readonly rating_count: number;
+      /** @description Lien web a partager ; null si la boutique n'est pas en ligne ou si l'adresse n'est pas reglee (`share.base_url`). */
+      readonly share_url: string | null;
     };
     ShopInputRequest: {
       name: string;
@@ -9452,7 +9619,10 @@ export interface components {
       totp_enrolled?: boolean;
       is_active?: boolean;
     };
-    /** @description Le vendeur voit aussi ce qu'il touchera. */
+    /**
+     * @description Le vendeur voit aussi ce qu'il touchera, mais ni le telephone ni la position de l'acheteur :
+     *     il lui ecrit par la messagerie, et seul le livreur qui a la course doit le trouver.
+     */
     StaffOrder: {
       /** Format: uuid */
       readonly id: string;
@@ -9471,7 +9641,7 @@ export interface components {
       /** Format: int64 */
       platform_discount_xaf?: number;
       points_used?: number;
-      address_snapshot: unknown;
+      readonly address_snapshot: unknown;
       /** Format: date-time */
       ship_by?: string | null;
       /** Format: date-time */
@@ -9538,6 +9708,7 @@ export interface components {
       readonly current_status: components['schemas']['ReportStatusEnum'];
       /** Format: date-time */
       readonly created_at: string;
+      /** @description Nom de la cible, ou null si elle n'existe plus. */
       readonly target_name: string | null;
       /** Format: email */
       readonly reporter_email: string;
@@ -9739,6 +9910,13 @@ export interface components {
       /** Format: uuid */
       plan: string;
       idempotency_key: string;
+    };
+    Suggestions: {
+      /** @description Recherches frequentes qui commencent pareil. */
+      queries: string[];
+      readonly categories: components['schemas']['CategoryLink'][];
+      readonly shops: components['schemas']['ShopLink'][];
+      readonly products: components['schemas']['ProductLink'][];
     };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     SupportMessage: {
@@ -12872,7 +13050,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Report'];
+          'application/json': components['schemas']['StaffReport'];
         };
       };
     };
@@ -14541,6 +14719,25 @@ export interface operations {
       };
     };
   };
+  chat_ticket_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChatTicket'];
+        };
+      };
+    };
+  };
   checkouts_create: {
     parameters: {
       query?: never;
@@ -16032,7 +16229,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['PaginatedShopList'];
+          'application/json': components['schemas']['PaginatedFollowedShopList'];
         };
       };
     };
@@ -16074,6 +16271,33 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  me_followed_shops_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['PatchedFollowChoicesRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['PatchedFollowChoicesRequest'];
+        'multipart/form-data': components['schemas']['PatchedFollowChoicesRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['FollowChoices'];
+        };
       };
     };
   };
@@ -17515,6 +17739,28 @@ export interface operations {
       };
     };
   };
+  searches_suggestions_retrieve: {
+    parameters: {
+      query: {
+        /** @description Ce qui est tape ; vide sous 2 lettres. */
+        q: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Suggestions'];
+        };
+      };
+    };
+  };
   seller_auctions_list: {
     parameters: {
       query?: never;
@@ -17964,7 +18210,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Order'];
+          'application/json': components['schemas']['SellerOrder'];
         };
       };
     };
@@ -19086,6 +19332,54 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['PickupLocation'];
+        };
+      };
+    };
+  };
+  seller_shops_shipping_zones_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ShippingZones'];
+        };
+      };
+    };
+  };
+  seller_shops_shipping_zones_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ShippingZonesInputRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['ShippingZonesInputRequest'];
+        'multipart/form-data': components['schemas']['ShippingZonesInputRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ShippingZones'];
         };
       };
     };

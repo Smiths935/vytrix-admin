@@ -10,8 +10,7 @@ import type { components } from '@/lib/api/schema';
 
 type S = components['schemas'];
 type Report = S['StaffReport'];
-// `reporter_email` is sent by vytrix-api since 2026-12-26.
-type ReviewReport = S['ReviewReport'] & { reporter_email?: string };
+type ReviewReport = S['ReviewReport'];
 type Video = S['Video'];
 
 const REPORTS_KEY = ['admin', 'reports'] as const;
@@ -44,7 +43,7 @@ function ReportTarget({ report }: { report: Report }) {
         <span className='break-words'>{report.target_name}</span>
       ) : (
         <>
-          <span className='text-muted-foreground italic'>{t('targetUnnamed')}</span>
+          <span className='text-muted-foreground italic'>{t('targetGone')}</span>
           <code className='text-muted-foreground text-xs break-all select-all'>
             {report.target_id}
           </code>
@@ -183,7 +182,7 @@ function ReviewReports() {
       )
     },
     { header: t('reason'), cell: (r) => <p className='max-w-xs whitespace-normal'>{r.reason}</p> },
-    { header: t('reporter'), cell: (r) => r.reporter_email ?? '—' },
+    { header: t('reporter'), cell: (r) => r.reporter_email },
     {
       header: t('status'),
       cell: (r) => <StatusBadge status={r.current_status} resource='reviewreport' />

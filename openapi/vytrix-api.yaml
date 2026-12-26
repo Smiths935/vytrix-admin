@@ -3192,7 +3192,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Report'
+                $ref: '#/components/schemas/StaffReport'
           description: ''
   /api/v1/admin/returns/:
     get:
@@ -5127,6 +5127,22 @@ paths:
                 items:
                   $ref: '#/components/schemas/Category'
           description: ''
+  /api/v1/chat/ticket/:
+    post:
+      operationId: chat_ticket_create
+      description: Demander un ticket juste avant chaque connexion au chat, y compris
+        une reconnexion.
+      tags:
+      - chat
+      security:
+      - Firebase: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatTicket'
+          description: ''
   /api/v1/checkouts/:
     post:
       operationId: checkouts_create
@@ -6690,7 +6706,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedShopList'
+                $ref: '#/components/schemas/PaginatedFollowedShopList'
           description: ''
   /api/v1/me/followed-shops/{id}/:
     put:
@@ -6709,6 +6725,38 @@ paths:
       responses:
         '204':
           description: No response body
+    patch:
+      operationId: me_followed_shops_partial_update
+      description: Choisir ses notifications pour cette boutique.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFollowChoicesRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFollowChoicesRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFollowChoicesRequest'
+      security:
+      - Firebase: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FollowChoices'
+          description: ''
     delete:
       operationId: me_followed_shops_destroy
       parameters:
@@ -8311,6 +8359,32 @@ paths:
                 items:
                   $ref: '#/components/schemas/PopularSearch'
           description: ''
+  /api/v1/searches/suggestions/:
+    get:
+      operationId: searches_suggestions_retrieve
+      description: Suggestions pendant la frappe. Attendre 300 ms sans frappe avant
+        d'appeler.
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 80
+        description: Ce qui est tape ; vide sous 2 lettres.
+        required: true
+      tags:
+      - searches
+      security:
+      - Firebase: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suggestions'
+          description: ''
   /api/v1/seller/auctions/:
     get:
       operationId: seller_auctions_list
@@ -8810,7 +8884,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Order'
+                $ref: '#/components/schemas/SellerOrder'
           description: ''
   /api/v1/seller/packagings/{id}/:
     patch:
@@ -10090,6 +10164,61 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PickupLocation'
+          description: ''
+  /api/v1/seller/shops/{id}/shipping-zones/:
+    get:
+      operationId: seller_shops_shipping_zones_retrieve
+      description: 'Vendeur : zones ou cette boutique accepte d''expedier.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      security:
+      - Firebase: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShippingZones'
+          description: ''
+    put:
+      operationId: seller_shops_shipping_zones_update
+      description: 'Vendeur : zones ou cette boutique accepte d''expedier.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShippingZonesInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShippingZonesInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShippingZonesInputRequest'
+        required: true
+      security:
+      - Firebase: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShippingZones'
           description: ''
   /api/v1/seller/shops/{id}/stats/:
     get:
@@ -11458,6 +11587,12 @@ components:
           type: string
           format: uuid
           nullable: true
+        idempotency_key:
+          type: string
+          default: ''
+          description: 'Une cle par intention : la renvoyer rend la meme offre, sans
+            repayer.'
+          maxLength: 80
       required:
       - address
       - amount_xaf
@@ -11870,6 +12005,18 @@ components:
       required:
       - name
       - value
+    ChatTicket:
+      type: object
+      properties:
+        ticket:
+          type: string
+          description: A mettre dans `ws/chat/?ticket=`. Sert une fois.
+        expires_in:
+          type: integer
+          description: Secondes avant qu'il ne serve plus.
+      required:
+      - expires_in
+      - ticket
     Checkout:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
@@ -12754,9 +12901,14 @@ components:
           format: date-time
         details:
           type: string
+        photo_file:
+          type: string
+          nullable: true
+          description: Photo du passage, a lire avec le jeton de l'equipe.
       required:
       - at
       - details
+      - photo_file
       - reason
     DeliveryFeePaymentEnum:
       enum:
@@ -12875,6 +13027,18 @@ components:
       - phone
       - provider
       - purpose
+    Destination:
+      type: object
+      description: Ou part le colis, sans de quoi joindre l'acheteur ni trouver sa
+        porte.
+      properties:
+        city:
+          type: string
+        neighborhood:
+          type: string
+      required:
+      - city
+      - neighborhood
     DeviceRequest:
       type: object
       properties:
@@ -13112,6 +13276,11 @@ components:
           type: string
           default: ''
           maxLength: 500
+        photo:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Preuve du passage : fichier depose sur /media/ par ce livreur.'
       required:
       - reason
     FeatureShopRequest:
@@ -13227,6 +13396,98 @@ components:
         * `live` - En cours
         * `ended` - Terminee
         * `cancelled` - Annulee
+    FollowChoices:
+      type: object
+      description: |-
+        Notifications de CETTE boutique. Le choix general « boutiques » de
+        /me/notification-preferences/ passe avant : coupe la-bas, rien n'arrive.
+      properties:
+        notify_products:
+          type: boolean
+        notify_offers:
+          type: boolean
+        notify_lives:
+          type: boolean
+    FollowedShop:
+      type: object
+      description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+        phone:
+          type: string
+          maxLength: 20
+        city:
+          $ref: '#/components/schemas/CityLink'
+        city_name:
+          type: string
+          readOnly: true
+        logo_url:
+          type: string
+          nullable: true
+          readOnly: true
+        cover_url:
+          type: string
+          nullable: true
+          readOnly: true
+        is_featured:
+          type: boolean
+          readOnly: true
+          description: Boutique a la une en ce moment.
+        is_certified:
+          type: boolean
+          readOnly: true
+          description: 'Badge « vendeur certifie » : identite verifiee. Ne bloque
+            jamais la vente.'
+        current_status:
+          allOf:
+          - $ref: '#/components/schemas/ShopStatusEnum'
+          readOnly: true
+        rating_avg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        rating_count:
+          type: integer
+          readOnly: true
+        share_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Lien web a partager ; null si la boutique n'est pas en ligne
+            ou si l'adresse n'est pas reglee (`share.base_url`).
+        notifications:
+          allOf:
+          - $ref: '#/components/schemas/FollowChoices'
+          readOnly: true
+      required:
+      - city
+      - city_name
+      - cover_url
+      - current_status
+      - id
+      - is_certified
+      - is_featured
+      - logo_url
+      - name
+      - notifications
+      - rating_avg
+      - rating_count
+      - share_url
+      - slug
     GroupBuy:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
@@ -13635,6 +13896,12 @@ components:
           type: string
           format: uuid
           nullable: true
+        idempotency_key:
+          type: string
+          default: ''
+          description: 'Une cle par intention : la renvoyer rend la meme participation,
+            sans repayer.'
+          maxLength: 80
       required:
       - address
       - qty
@@ -15441,6 +15708,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/FailureReasonAdmin'
+    PaginatedFollowedShopList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FollowedShop'
     PaginatedGroupBuyList:
       type: object
       required:
@@ -16848,6 +17138,18 @@ components:
         ends_at:
           type: string
           format: date-time
+    PatchedFollowChoicesRequest:
+      type: object
+      description: |-
+        Notifications de CETTE boutique. Le choix general « boutiques » de
+        /me/notification-preferences/ passe avant : coupe la-bas, rien n'arrive.
+      properties:
+        notify_products:
+          type: boolean
+        notify_offers:
+          type: boolean
+        notify_lives:
+          type: boolean
     PatchedKycFieldAdminRequest:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
@@ -18234,6 +18536,12 @@ components:
         rating_count:
           type: integer
           readOnly: true
+        share_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Lien web a partager ; null si le produit n'est pas en ligne
+            ou si l'adresse n'est pas reglee (`share.base_url`).
         created_at:
           type: string
           format: date-time
@@ -18247,6 +18555,7 @@ components:
       - price_xaf
       - rating_avg
       - rating_count
+      - share_url
       - shop
       - shop_name
       - sponsored
@@ -19286,6 +19595,10 @@ components:
           allOf:
           - $ref: '#/components/schemas/Review'
           readOnly: true
+        reporter_email:
+          type: string
+          format: email
+          readOnly: true
         reason:
           type: string
           maxLength: 255
@@ -19299,6 +19612,7 @@ components:
       - created_at
       - id
       - reason
+      - reporter_email
       - review
     ReviewReportStatusEnum:
       enum:
@@ -19573,7 +19887,9 @@ components:
       - status
     SellerOrder:
       type: object
-      description: Le vendeur voit aussi ce qu'il touchera.
+      description: |-
+        Le vendeur voit aussi ce qu'il touchera, mais ni le telephone ni la position de l'acheteur :
+        il lui ecrit par la messagerie, et seul le livreur qui a la course doit le trouver.
       properties:
         id:
           type: string
@@ -19617,7 +19933,10 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
-        address_snapshot: {}
+        address_snapshot:
+          allOf:
+          - $ref: '#/components/schemas/Destination'
+          readOnly: true
         ship_by:
           type: string
           format: date-time
@@ -19738,6 +20057,12 @@ components:
           type: string
         description:
           type: string
+        nullable:
+          type: boolean
+          description: 'Vrai : peut etre vide (regle desactivee).'
+        minimum:
+          type: integer
+          description: Plus petite valeur d'un nombre entier.
         customized:
           type: boolean
       required:
@@ -19745,6 +20070,8 @@ components:
       - default
       - description
       - key
+      - minimum
+      - nullable
       - type
       - value
     SettingInputRequest:
@@ -19862,6 +20189,48 @@ components:
       required:
       - rate
       - shop
+    ShippingZone:
+      type: object
+      properties:
+        zone:
+          allOf:
+          - $ref: '#/components/schemas/DeliveryZoneLink'
+          readOnly: true
+        selected:
+          type: boolean
+          description: Vrai aussi pour toutes si `everywhere`.
+        from_fee_xaf:
+          type: integer
+          nullable: true
+          description: Port le moins cher ; null si plus aucun tarif n'y mene.
+      required:
+      - from_fee_xaf
+      - selected
+      - zone
+    ShippingZones:
+      type: object
+      properties:
+        everywhere:
+          type: boolean
+          description: 'Aucun choix fait : livre partout.'
+        zones:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShippingZone'
+      required:
+      - everywhere
+      - zones
+    ShippingZonesInputRequest:
+      type: object
+      properties:
+        zones:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Toutes les zones gardees ; liste vide = partout.
+      required:
+      - zones
     Shop:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
@@ -19917,6 +20286,12 @@ components:
         rating_count:
           type: integer
           readOnly: true
+        share_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Lien web a partager ; null si la boutique n'est pas en ligne
+            ou si l'adresse n'est pas reglee (`share.base_url`).
       required:
       - city
       - city_name
@@ -19929,6 +20304,7 @@ components:
       - name
       - rating_avg
       - rating_count
+      - share_url
       - slug
     ShopInputRequest:
       type: object
@@ -20439,7 +20815,9 @@ components:
       - user
     StaffOrder:
       type: object
-      description: Le vendeur voit aussi ce qu'il touchera.
+      description: |-
+        Le vendeur voit aussi ce qu'il touchera, mais ni le telephone ni la position de l'acheteur :
+        il lui ecrit par la messagerie, et seul le livreur qui a la course doit le trouver.
       properties:
         id:
           type: string
@@ -20483,7 +20861,8 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
-        address_snapshot: {}
+        address_snapshot:
+          readOnly: true
         ship_by:
           type: string
           format: date-time
@@ -20651,6 +21030,7 @@ components:
         target_name:
           type: string
           nullable: true
+          description: Nom de la cible, ou null si elle n'existe plus.
           readOnly: true
         reporter_email:
           type: string
@@ -21188,6 +21568,37 @@ components:
       required:
       - idempotency_key
       - plan
+    Suggestions:
+      type: object
+      properties:
+        queries:
+          type: array
+          items:
+            type: string
+          description: Recherches frequentes qui commencent pareil.
+        categories:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/CategoryLink'
+          readOnly: true
+        shops:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/ShopLink'
+          readOnly: true
+        products:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/ProductLink'
+          readOnly: true
+      required:
+      - categories
+      - products
+      - queries
+      - shops
     SupportMessage:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
