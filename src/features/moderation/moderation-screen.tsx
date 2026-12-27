@@ -11,8 +11,6 @@ import type { components } from '@/lib/api/schema';
 
 type S = components['schemas'];
 type Report = S['StaffReport'];
-// `live` comes with the routes of `lib/api/upcoming.ts`.
-type Target = Report['target'] | 'live';
 type ReviewReport = S['ReviewReport'];
 type Video = S['Video'];
 
@@ -83,7 +81,7 @@ function Reports() {
   const day = useDay();
   const statusFilter = useStatusFilter(['open', 'acted', 'dismissed'], 'open');
   const on = useFeatures();
-  const targets: Target[] = ['product', 'shop', 'video', 'user'];
+  const targets: Report['target'][] = ['product', 'shop', 'video', 'user'];
   if (on('lives')) targets.push('live');
   const columns: Column<Report>[] = [
     { header: t('date'), cell: (r) => day(r.created_at) },

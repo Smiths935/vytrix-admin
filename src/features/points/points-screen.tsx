@@ -12,8 +12,8 @@ import {
   TableRow
 } from '@/components/ui/table';
 import { useFeatures } from '@/hooks/use-features';
+import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
-import { upcomingApi } from '@/lib/api/upcoming';
 import { usePointsReason } from './use-points-reason';
 
 /** What the loyalty points in circulation represent, and where they came from. */
@@ -25,7 +25,7 @@ export function PointsScreen() {
   const { data, isError } = useQuery({
     queryKey: ['admin', 'points'],
     enabled: on,
-    queryFn: async () => unwrap(await upcomingApi.GET('/api/v1/admin/points/'))
+    queryFn: async () => unwrap(await api.GET('/api/v1/admin/points/'))
   });
   if (!on) return <p className='text-muted-foreground'>{t('off')}</p>;
   if (isError) return <p className='text-destructive'>{t('loadError')}</p>;

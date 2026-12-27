@@ -817,6 +817,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/live-messages/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Commentaires des directs, y compris retires ; `?live=` filtre. */
+    get: operations['admin_live_messages_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/live-messages/{id}/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** @description Retirer un commentaire ; son auteur ne peut plus commenter ce direct. */
+    delete: operations['admin_live_messages_destroy'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/lives/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Directs, les plus recents d'abord. */
+    get: operations['admin_lives_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/lives/{id}/stop/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Arreter un direct : tout le monde est deconnecte, le vendeur recoit le motif. */
+    post: operations['admin_lives_stop_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/me/': {
     parameters: {
       query?: never;
@@ -1078,6 +1146,23 @@ export interface paths {
     head?: never;
     /** @description Une formule deja souscrite ne se supprime pas : on l'archive. */
     patch: operations['admin_plans_partial_update'];
+    trace?: never;
+  };
+  '/api/v1/admin/points/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Ce que les points engagent, et leurs mouvements sur 30 jours. */
+    get: operations['admin_points_retrieve'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/api/v1/admin/products/': {
@@ -1350,6 +1435,23 @@ export interface paths {
     put?: never;
     /** @description Liste paginee ; `filters` = parametres d'URL acceptes -> champ filtre. */
     post: operations['admin_sanctions_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/sanctions/{id}/revoke/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Lever une sanction en vigueur. Un recours en attente est accepte avec le meme motif. */
+    post: operations['admin_sanctions_revoke_create'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1769,9 +1871,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /** @description Points d'une personne ; geste commercial en points (jamais en argent). */
+    get: operations['admin_users_points_retrieve'];
     put?: never;
-    /** @description Geste commercial en points (jamais en argent). */
+    /** @description Points d'une personne ; geste commercial en points (jamais en argent). */
     post: operations['admin_users_points_create'];
     delete?: never;
     options?: never;
@@ -2641,6 +2744,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/features/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Fonctions ouvertes par l'administrateur : l'app cache les autres. */
+    get: operations['features_retrieve'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/flash-sales/': {
     parameters: {
       query?: never;
@@ -2752,6 +2872,75 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/lives/{id}/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Un direct, meme termine : l'app affiche alors la fin et ses produits. */
+    get: operations['lives_retrieve'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/lives/{id}/connection/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Entrer comme spectateur, avec ou sans compte. */
+    post: operations['lives_connection_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/lives/{id}/messages/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description GET : les 50 derniers commentaires, du plus ancien au plus recent. POST : commenter. */
+    get: operations['lives_messages_list'];
+    put?: never;
+    /** @description GET : les 50 derniers commentaires, du plus ancien au plus recent. POST : commenter. */
+    post: operations['lives_messages_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/lives/{id}/messages/{message}/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** @description Retirer un commentaire : le sien, ou n'importe lequel dans son propre direct. */
+    delete: operations['lives_messages_destroy'];
     options?: never;
     head?: never;
     patch?: never;
@@ -3959,7 +4148,11 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Reclamations sur les commandes de mes boutiques : celles auxquelles je dois repondre. */
+    /**
+     * @description Reclamations sur les commandes de mes boutiques : celles auxquelles je dois repondre.
+     *
+     *     Ouvert aussi a un vendeur suspendu : il termine ce qu'il a vendu.
+     */
     get: operations['seller_claims_list'];
     put?: never;
     post?: never;
@@ -4064,7 +4257,8 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /** @description Mes directs, les plus recents d'abord (100 au plus). */
+    get: operations['seller_lives_list'];
     put?: never;
     /** @description Base : espace vendeur actif exige (D-020), objets de CE vendeur seulement. */
     post: operations['seller_lives_create'];
@@ -4072,6 +4266,25 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  '/api/v1/seller/lives/{id}/': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Base : espace vendeur actif exige (D-020), objets de CE vendeur seulement. */
+    get: operations['seller_lives_retrieve'];
+    put?: never;
+    post?: never;
+    /** @description Annuler un direct qui n'a pas commence. */
+    delete: operations['seller_lives_destroy'];
+    options?: never;
+    head?: never;
+    /** @description Base : espace vendeur actif exige (D-020), objets de CE vendeur seulement. */
+    patch: operations['seller_lives_partial_update'];
     trace?: never;
   };
   '/api/v1/seller/lives/{id}/end/': {
@@ -4100,7 +4313,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Demarre le direct : les prix de direct s'appliquent, les abonnes sont prevenus. */
+    /**
+     * @description Demarre le direct : les prix de direct s'appliquent, les abonnes sont prevenus. Rappeler
+     *     cette route apres une coupure rend un nouveau code d'entree, sans prevenir une autre fois.
+     */
     post: operations['seller_lives_start_create'];
     delete?: never;
     options?: never;
@@ -4500,7 +4716,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Base : espace vendeur actif exige (D-020), objets de CE vendeur seulement. */
+    /** @description Ouvert aussi a un vendeur suspendu : il doit comprendre pourquoi. */
     get: operations['seller_quality_retrieve'];
     put?: never;
     post?: never;
@@ -6120,6 +6336,8 @@ export interface components {
     Features: {
       sanctions: boolean;
       points: boolean;
+      /** @description Faux aussi sans service vidéo configuré. */
+      lives: boolean;
     };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     FlashSale: {
@@ -6244,6 +6462,10 @@ export interface components {
     GroupBuyStatusEnum: 'open' | 'reached' | 'fulfilled' | 'failed' | 'cancelled';
     Health: {
       status: string;
+    };
+    HostedLive: {
+      live: components['schemas']['Live'];
+      connection: components['schemas']['LiveConnection'];
     };
     ImportError: {
       line: number;
@@ -6644,21 +6866,33 @@ export interface components {
        */
       offer?: string | null;
     };
-    /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
+    /** @description `viewers` est releve chaque minute ; dans la salle, l'app a le compte exact. */
     Live: {
       /** Format: uuid */
       readonly id: string;
       shop: components['schemas']['ShopLink'];
       readonly shop_name: string;
       title: string;
-      provider_stream_id?: string;
       /** Format: date-time */
       starts_at: string;
       /** Format: date-time */
+      started_at?: string | null;
+      /** Format: date-time */
       ended_at?: string | null;
+      viewers?: number;
+      peak_viewers?: number;
+      pinned_product?: components['schemas']['ProductLink'] | null;
       /** @default scheduled */
       current_status: components['schemas']['LiveStatusEnum'];
       readonly products: components['schemas']['LiveProduct'][];
+    };
+    LiveConnection: {
+      /** @description Adresse du service vidéo (wss://…). */
+      url: string;
+      /** @description Code d'entrée ; en redemander un pour revenir. */
+      token: string;
+      /** @description Secondes pour entrer. */
+      expires_in: number;
     };
     LiveInputRequest: {
       /** Format: uuid */
@@ -6667,6 +6901,22 @@ export interface components {
       /** Format: date-time */
       starts_at: string;
       products?: components['schemas']['LiveProductInputRequest'][];
+    };
+    /** @description Le meme objet que celui recu dans la salle, plus `mine`. */
+    LiveMessage: {
+      /** Format: uuid */
+      id: string;
+      /** @description Prénom, ou nom de la boutique ; parfois vide. */
+      author_name: string;
+      is_seller: boolean;
+      /** @description Écrit par la personne connectée. Absent des événements de la salle. */
+      mine: boolean;
+      body: string;
+      /** Format: date-time */
+      created_at: string;
+    };
+    LiveMessageInputRequest: {
+      body: string;
     };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     LiveProduct: {
@@ -6680,6 +6930,10 @@ export interface components {
       /** Format: uuid */
       product: string;
       live_price_xaf?: number | null;
+    };
+    LiveSessionLink: {
+      /** Format: uuid */
+      id: string;
     };
     /**
      * @description * `scheduled` - Programme
@@ -7698,6 +7952,21 @@ export interface components {
       previous?: string | null;
       results: components['schemas']['StaffKyc'][];
     };
+    PaginatedStaffLiveMessageList: {
+      /** @example 123 */
+      count: number;
+      /**
+       * Format: uri
+       * @example http://api.example.org/accounts/?page=4
+       */
+      next?: string | null;
+      /**
+       * Format: uri
+       * @example http://api.example.org/accounts/?page=2
+       */
+      previous?: string | null;
+      results: components['schemas']['StaffLiveMessage'][];
+    };
     PaginatedStaffMemberList: {
       /** @example 123 */
       count: number;
@@ -8099,6 +8368,18 @@ export interface components {
       on_approval?: components['schemas']['OnApprovalEnum'];
       is_active?: boolean;
       sort_order?: number;
+    };
+    PatchedLiveUpdateRequest: {
+      title?: string;
+      /** Format: date-time */
+      starts_at?: string;
+      /** @description Liste complète. */
+      products?: components['schemas']['LiveProductInputRequest'][];
+      /**
+       * Format: uuid
+       * @description Le produit montré en ce moment.
+       */
+      pinned_product?: string | null;
     };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     PatchedMeRequest: {
@@ -8546,39 +8827,46 @@ export interface components {
       /** @description 1 point = 1 XAF de remise au panier */
       balance: number;
       earned_per_1000_xaf: number;
+      /** @description Durée de vie des points gagnés (jours). */
+      valid_days: number;
+      /** @description Part maximale des articles payable en points et code Vytrix (%). */
+      max_share_percent: number;
+      next_expiry: components['schemas']['PointsExpiry'] | null;
+    };
+    PointsExpiry: {
+      points: number;
+      /** Format: date-time */
+      expires_at: string;
     };
     PointsGiftRequest: {
       reason: string;
       points: number;
       idempotency_key: string;
     };
+    PointsMovement: {
+      reason: components['schemas']['Reason665Enum'];
+      /** @description Négatif : points utilisés ou expirés. */
+      points: number;
+      count: number;
+    };
+    PointsSummary: {
+      /** @description Points encore utilisables : autant de XAF de remises à financer. */
+      outstanding_points: number;
+      holders: number;
+      days: number;
+      movements: components['schemas']['PointsMovement'][];
+    };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
     PointsTransaction: {
       /** Format: uuid */
       readonly id: string;
       delta: number;
-      reason: components['schemas']['PointsTransactionReasonEnum'];
+      reason: components['schemas']['Reason665Enum'];
       /** Format: date-time */
       expires_at?: string | null;
       /** Format: date-time */
       readonly created_at: string;
     };
-    /**
-     * @description * `referral` - Parrainage
-     *     * `purchase` - Achat
-     *     * `redeem` - Utilisation
-     *     * `given_back` - Rendu
-     *     * `expiry` - Expiration
-     *     * `adjustment` - Geste de Vytrix
-     * @enum {string}
-     */
-    PointsTransactionReasonEnum:
-      | 'referral'
-      | 'purchase'
-      | 'redeem'
-      | 'given_back'
-      | 'expiry'
-      | 'adjustment';
     PopularSearch: {
       query: string;
       count: number;
@@ -8918,6 +9206,16 @@ export interface components {
       point_fee_xaf?: number | null;
       is_active?: boolean;
     };
+    /**
+     * @description * `referral` - Parrainage
+     *     * `purchase` - Achat
+     *     * `redeem` - Utilisation
+     *     * `given_back` - Rendu
+     *     * `expiry` - Expiration
+     *     * `adjustment` - Geste de Vytrix
+     * @enum {string}
+     */
+    Reason665Enum: 'referral' | 'purchase' | 'redeem' | 'given_back' | 'expiry' | 'adjustment';
     ReasonRequest: {
       reason: string;
     };
@@ -9179,18 +9477,57 @@ export interface components {
       readonly id: string;
       type: components['schemas']['TypeC8aEnum'];
       cause: components['schemas']['CauseEnum'];
+      comment?: string;
+      automatic?: boolean;
       order?: components['schemas']['OrderLink'] | null;
+      readonly order_number: string | null;
       current_status?: components['schemas']['SanctionStatusEnum'];
       /** Format: date-time */
       readonly created_at: string;
       /** Format: date-time */
       expires_at?: string | null;
+      readonly can_contest: boolean;
+      /** Format: date-time */
+      readonly contest_before: string;
+      readonly appeal: components['schemas']['SanctionAppealState'] | null;
+    };
+    /** @description Ou en est le recours, vu par le vendeur. */
+    SanctionAppealState: {
+      /** Format: uuid */
+      readonly id: string;
+      body: string;
+      current_status?: components['schemas']['AppealStatusEnum'];
+      /** Format: date-time */
+      readonly created_at: string;
+      /** @description Reponse de Vytrix, null en attendant. */
+      readonly decision: string | null;
+      /** Format: date-time */
+      readonly decided_at: string | null;
     };
     SanctionInputRequest: {
       /** Format: uuid */
       seller: string;
       cause: components['schemas']['CauseEnum'];
+      /**
+       * @description Vide : avertissement, puis suspension en cas de recidive.
+       *
+       *     * `warning` - Avertissement
+       *     * `suspension` - Suspension
+       * @default
+       */
+      type: components['schemas']['SanctionInputTypeEnum'] | components['schemas']['BlankEnum'];
+      /**
+       * @description Lu par le vendeur.
+       * @default
+       */
+      comment: string;
     };
+    /**
+     * @description * `warning` - Avertissement
+     *     * `suspension` - Suspension
+     * @enum {string}
+     */
+    SanctionInputTypeEnum: 'warning' | 'suspension';
     SanctionLink: {
       /** Format: uuid */
       id: string;
@@ -9588,6 +9925,20 @@ export interface components {
       pay_xaf?: number;
       readonly courier: components['schemas']['LegCourier'] | null;
     };
+    /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
+    StaffLiveMessage: {
+      /** Format: uuid */
+      readonly id: string;
+      live: components['schemas']['LiveSessionLink'];
+      /** Format: email */
+      readonly author_email: string;
+      body: string;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      removed_at?: string | null;
+      author_muted?: boolean;
+    };
     StaffMe: {
       /** Format: uuid */
       id: string;
@@ -9748,13 +10099,19 @@ export interface components {
       readonly id: string;
       type: components['schemas']['TypeC8aEnum'];
       cause: components['schemas']['CauseEnum'];
+      comment?: string;
+      automatic?: boolean;
       order?: components['schemas']['OrderLink'] | null;
+      readonly order_number: string | null;
       current_status?: components['schemas']['SanctionStatusEnum'];
       /** Format: date-time */
       readonly created_at: string;
       /** Format: date-time */
       expires_at?: string | null;
-      readonly order_number: string | null;
+      readonly can_contest: boolean;
+      /** Format: date-time */
+      readonly contest_before: string;
+      readonly appeal: components['schemas']['SanctionAppealState'] | null;
       readonly seller: components['schemas']['SanctionedSeller'];
     };
     /** @description `ModelSerializer` dont chaque cle etrangere sort en objet. */
@@ -9902,10 +10259,6 @@ export interface components {
       /** Format: uuid */
       product?: string | null;
     };
-    StreamRequest: {
-      /** @default  */
-      stream_id: string;
-    };
     SubscribeRequest: {
       /** Format: uuid */
       plan: string;
@@ -9931,10 +10284,11 @@ export interface components {
      * @description * `product` - Produit
      *     * `shop` - Boutique
      *     * `video` - Video
+     *     * `live` - Direct
      *     * `user` - Personne
      * @enum {string}
      */
-    TargetEnum: 'product' | 'shop' | 'video' | 'user';
+    TargetEnum: 'product' | 'shop' | 'video' | 'live' | 'user';
     TextRequest: {
       text: string;
     };
@@ -10055,6 +10409,10 @@ export interface components {
       /** Format: uuid */
       id: string;
       full_name: string;
+    };
+    UserPoints: {
+      balance: number;
+      last_movements: components['schemas']['PointsTransaction'][];
     };
     UserSeller: {
       status: components['schemas']['CourierStatusEnum'];
@@ -12097,6 +12455,107 @@ export interface operations {
       };
     };
   };
+  admin_live_messages_list: {
+    parameters: {
+      query?: {
+        /** @description Filtre sur `live_id`. */
+        live?: string;
+        /** @description Un numéro de page de l'ensemble des résultats. */
+        page?: number;
+        /** @description Nombre de résultats à retourner par page. */
+        page_size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaginatedStaffLiveMessageList'];
+        };
+      };
+    };
+  };
+  admin_live_messages_destroy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No response body */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  admin_lives_list: {
+    parameters: {
+      query?: {
+        /** @description Un numéro de page de l'ensemble des résultats. */
+        page?: number;
+        /** @description Nombre de résultats à retourner par page. */
+        page_size?: number;
+        /** @description Filtre sur `shop_id`. */
+        shop?: string;
+        /** @description Filtre sur `current_status`. */
+        status?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaginatedLiveList'];
+        };
+      };
+    };
+  };
+  admin_lives_stop_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReasonRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['ReasonRequest'];
+        'multipart/form-data': components['schemas']['ReasonRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Live'];
+        };
+      };
+    };
+  };
   admin_me_retrieve: {
     parameters: {
       query?: never;
@@ -12667,6 +13126,25 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['PlanAdmin'];
+        };
+      };
+    };
+  };
+  admin_points_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PointsSummary'];
         };
       };
     };
@@ -13283,6 +13761,8 @@ export interface operations {
   admin_sanctions_list: {
     parameters: {
       query?: {
+        /** @description Filtre sur `cause`. */
+        cause?: string;
         /** @description Un numéro de page de l'ensemble des résultats. */
         page?: number;
         /** @description Nombre de résultats à retourner par page. */
@@ -13291,6 +13771,8 @@ export interface operations {
         seller?: string;
         /** @description Filtre sur `current_status`. */
         status?: string;
+        /** @description Filtre sur `type`. */
+        type?: string;
       };
       header?: never;
       path?: never;
@@ -13311,10 +13793,14 @@ export interface operations {
   admin_sanctions_create: {
     parameters: {
       query?: {
+        /** @description Filtre sur `cause`. */
+        cause?: string;
         /** @description Filtre sur `seller_id`. */
         seller?: string;
         /** @description Filtre sur `current_status`. */
         status?: string;
+        /** @description Filtre sur `type`. */
+        type?: string;
       };
       header?: never;
       path?: never;
@@ -13329,6 +13815,33 @@ export interface operations {
     };
     responses: {
       201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StaffSanction'];
+        };
+      };
+    };
+  };
+  admin_sanctions_revoke_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReasonRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['ReasonRequest'];
+        'multipart/form-data': components['schemas']['ReasonRequest'];
+      };
+    };
+    responses: {
+      200: {
         headers: {
           [name: string]: unknown;
         };
@@ -14157,6 +14670,27 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['User'];
+        };
+      };
+    };
+  };
+  admin_users_points_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserPoints'];
         };
       };
     };
@@ -15561,6 +16095,25 @@ export interface operations {
       };
     };
   };
+  features_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Features'];
+        };
+      };
+    };
+  };
   flash_sales_list: {
     parameters: {
       query?: never;
@@ -15714,6 +16267,120 @@ export interface operations {
         content: {
           'application/json': components['schemas']['PaginatedLiveList'];
         };
+      };
+    };
+  };
+  lives_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Live'];
+        };
+      };
+    };
+  };
+  lives_connection_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LiveConnection'];
+        };
+      };
+    };
+  };
+  lives_messages_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LiveMessage'][];
+        };
+      };
+    };
+  };
+  lives_messages_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LiveMessageInputRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['LiveMessageInputRequest'];
+        'multipart/form-data': components['schemas']['LiveMessageInputRequest'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LiveMessage'];
+        };
+      };
+    };
+  };
+  lives_messages_destroy: {
+    parameters: {
+      query?: {
+        /** @description L'auteur ne peut plus commenter ce direct. */
+        mute?: boolean;
+      };
+      header?: never;
+      path: {
+        id: string;
+        message: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No response body */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
@@ -18029,6 +18696,33 @@ export interface operations {
       };
     };
   };
+  seller_lives_list: {
+    parameters: {
+      query?: {
+        shop?: string;
+        /**
+         * @description * `scheduled` - Programme
+         *     * `live` - En direct
+         *     * `ended` - Termine
+         */
+        status?: 'scheduled' | 'live' | 'ended';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Live'][];
+        };
+      };
+    };
+  };
   seller_lives_create: {
     parameters: {
       query?: never;
@@ -18045,6 +18739,74 @@ export interface operations {
     };
     responses: {
       201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Live'];
+        };
+      };
+    };
+  };
+  seller_lives_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Live'];
+        };
+      };
+    };
+  };
+  seller_lives_destroy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No response body */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  seller_lives_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['PatchedLiveUpdateRequest'];
+        'application/x-www-form-urlencoded': components['schemas']['PatchedLiveUpdateRequest'];
+        'multipart/form-data': components['schemas']['PatchedLiveUpdateRequest'];
+      };
+    };
+    responses: {
+      200: {
         headers: {
           [name: string]: unknown;
         };
@@ -18084,20 +18846,14 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['StreamRequest'];
-        'application/x-www-form-urlencoded': components['schemas']['StreamRequest'];
-        'multipart/form-data': components['schemas']['StreamRequest'];
-      };
-    };
+    requestBody?: never;
     responses: {
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['Live'];
+          'application/json': components['schemas']['HostedLive'];
         };
       };
     };

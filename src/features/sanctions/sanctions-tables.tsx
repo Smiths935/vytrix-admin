@@ -8,9 +8,9 @@ import { useFeatures } from '@/hooks/use-features';
 import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
 import type { components } from '@/lib/api/schema';
-import { upcomingApi, type Sanction } from '@/lib/api/upcoming';
 import { CAUSES } from './causes';
 
+type Sanction = components['schemas']['StaffSanction'];
 type Appeal = components['schemas']['StaffAppeal'];
 
 const sellerOf = ({ seller }: Sanction | Appeal) => (
@@ -118,7 +118,7 @@ function RevokeAction({ sanction }: { sanction: Sanction }) {
       invalidate={[SANCTIONS, APPEALS, ['admin', 'users']]}
       onConfirm={async (reason) =>
         unwrap(
-          await upcomingApi.POST('/api/v1/admin/sanctions/{id}/revoke/', {
+          await api.POST('/api/v1/admin/sanctions/{id}/revoke/', {
             params: { path: { id: sanction.id } },
             body: { reason }
           })
@@ -149,11 +149,9 @@ function SanctionsTable() {
       cell: (s) => (
         <div>
           <p>{t(`types.${s.type}`)}</p>
-          {s.automatic !== undefined && (
-            <p className='text-muted-foreground text-xs'>
-              {s.automatic ? t('automatic') : t('manual')}
-            </p>
-          )}
+          <p className='text-muted-foreground text-xs'>
+            {s.automatic ? t('automatic') : t('manual')}
+          </p>
         </div>
       )
     },
@@ -212,7 +210,7 @@ function SanctionsTable() {
         }
       ]}
       fetchPage={async (query) =>
-        unwrap(await upcomingApi.GET('/api/v1/admin/sanctions/', { params: { query } }))
+        unwrap(await api.GET('/api/v1/admin/sanctions/', { params: { query } }))
       }
     />
   );

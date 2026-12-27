@@ -1326,13 +1326,13 @@
     "comments": "Commentaires",
     "commentsError": "Impossible de lire les commentaires.",
     "noComment": "Aucun commentaire.",
-    "noName": "Sans nom",
-    "seller": "Vendeur",
     "remove": "Retirer",
     "removeHelp": "Son auteur ne pourra plus commenter ce direct.",
     "confirmRemove": "Confirmer",
     "cancel": "Annuler",
     "previous": "Précédent",
-    "next": "Suivant"
+    "next": "Suivant",
+    "removed": "Retiré",
+    "muted": "Ne peut plus commenter"
   }
 }

@@ -1,8 +1,8 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
+import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
-import { upcomingApi } from '@/lib/api/upcoming';
 import { usePointsReason } from './use-points-reason';
 
 /** Balance and last movements of a user, read before giving points. */
@@ -14,7 +14,7 @@ export function UserPoints({ user }: { user: string }) {
     queryKey: ['admin', 'users', user, 'points'],
     queryFn: async () =>
       unwrap(
-        await upcomingApi.GET('/api/v1/admin/users/{id}/points/', {
+        await api.GET('/api/v1/admin/users/{id}/points/', {
           params: { path: { id: user } }
         })
       )

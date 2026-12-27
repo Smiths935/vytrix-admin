@@ -12,9 +12,14 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
 import { useMoney } from '@/hooks/use-money';
+import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
-import { upcomingApi, type Live, type LiveMessage } from '@/lib/api/upcoming';
+import type { components } from '@/lib/api/schema';
+
+type Live = components['schemas']['Live'];
+type LiveMessage = components['schemas']['StaffLiveMessage'];
 
 const PAGE_SIZE = 50;
 const REFRESH_MS = 10_000;
@@ -33,7 +38,7 @@ function Comments({ live }: { live: Live }) {
     placeholderData: (prev) => prev,
     queryFn: async () =>
       unwrap(
-        await upcomingApi.GET('/api/v1/admin/live-messages/', {
+        await api.GET('/api/v1/admin/live-messages/', {
           params: { query: { live: live.id, page, page_size: PAGE_SIZE } }
         })
       )
@@ -41,7 +46,7 @@ function Comments({ live }: { live: Live }) {
 
   async function remove(message: LiveMessage) {
     const removed = await run(async () => {
-      const { error, response } = await upcomingApi.DELETE('/api/v1/admin/live-messages/{id}/', {
+      const { error, response } = await api.DELETE('/api/v1/admin/live-messages/{id}/', {
         params: { path: { id: message.id } }
       });
       if (!response.ok) unwrap({ error, response });
@@ -60,14 +65,15 @@ function Comments({ live }: { live: Live }) {
           <li key={m.id} className='flex items-start justify-between gap-2 rounded-md border p-2'>
             <div className='min-w-0'>
               <p className='text-muted-foreground flex items-center gap-2 text-xs'>
-                <span>{m.author_name || t('noName')}</span>
-                {m.is_seller && <Badge variant='outline'>{t('seller')}</Badge>}
+                <span className='truncate'>{m.author_email}</span>
                 <span>{format.dateTime(new Date(m.created_at), { timeStyle: 'short' })}</span>
+                {m.removed_at && <Badge variant='outline'>{t('removed')}</Badge>}
+                {m.author_muted && <Badge variant='outline'>{t('muted')}</Badge>}
               </p>
-              <p className='break-words'>{m.body}</p>
+              <p className={cn('break-words', m.removed_at && 'line-through')}>{m.body}</p>
               {asked === m.id && <p className='text-destructive text-xs'>{t('removeHelp')}</p>}
             </div>
-            {!m.is_seller &&
+            {!m.removed_at &&
               (asked === m.id ? (
                 <span className='flex shrink-0 gap-2'>
                   <Button size='sm' variant='destructive' disabled={busy} onClick={() => remove(m)}>

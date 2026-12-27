@@ -5,19 +5,21 @@ import { ActionDialog } from '@/components/data/action-dialog';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
-import { upcomingApi, type SanctionInput } from '@/lib/api/upcoming';
+import type { components } from '@/lib/api/schema';
 import { CAUSES } from './causes';
 
+type SanctionInput = components['schemas']['SanctionInputRequest'];
+
 const TYPES = ['warning', 'suspension'] as const;
-type Type = (typeof TYPES)[number] | '';
 
 /** Sanctions a seller; without a chosen type, the rule of the platform settings decides. */
 export function SanctionButton({ user, email }: { user: string; email: string }) {
   const t = useTranslations('users');
   const ts = useTranslations('sanctions');
   const [cause, setCause] = useState<SanctionInput['cause']>('stock_out');
-  const [type, setType] = useState<Type>('');
+  const [type, setType] = useState<SanctionInput['type']>('');
   const [comment, setComment] = useState('');
   return (
     <ActionDialog
@@ -36,13 +38,8 @@ export function SanctionButton({ user, email }: { user: string; email: string })
       }}
       onConfirm={async () =>
         unwrap(
-          await upcomingApi.POST('/api/v1/admin/sanctions/', {
-            body: {
-              seller: user,
-              cause,
-              ...(type && { type }),
-              ...(comment.trim() && { comment: comment.trim() })
-            }
+          await api.POST('/api/v1/admin/sanctions/', {
+            body: { seller: user, cause, type, comment: comment.trim() }
           })
         )
       }
@@ -66,7 +63,7 @@ export function SanctionButton({ user, email }: { user: string; email: string })
         <NativeSelect
           id='sanction-type'
           value={type}
-          onChange={(e) => setType(e.target.value as Type)}
+          onChange={(e) => setType(e.target.value as SanctionInput['type'])}
         >
           <NativeSelectOption value=''>{ts('automaticType')}</NativeSelectOption>
           {TYPES.map((value) => (

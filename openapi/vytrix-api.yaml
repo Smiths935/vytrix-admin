@@ -2097,6 +2097,130 @@ paths:
               schema:
                 $ref: '#/components/schemas/StaffShipment'
           description: ''
+  /api/v1/admin/live-messages/:
+    get:
+      operationId: admin_live_messages_list
+      description: Commentaires des directs, y compris retires ; `?live=` filtre.
+      parameters:
+      - in: query
+        name: live
+        schema:
+          type: string
+        description: Filtre sur `live_id`.
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - admin
+      security:
+      - Firebase: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStaffLiveMessageList'
+          description: ''
+  /api/v1/admin/live-messages/{id}/:
+    delete:
+      operationId: admin_live_messages_destroy
+      description: Retirer un commentaire ; son auteur ne peut plus commenter ce direct.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - Firebase: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/lives/:
+    get:
+      operationId: admin_lives_list
+      description: Directs, les plus recents d'abord.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: query
+        name: shop
+        schema:
+          type: string
+        description: Filtre sur `shop_id`.
+      - in: query
+        name: status
+        schema:
+          type: string
+        description: Filtre sur `current_status`.
+      tags:
+      - admin
+      security:
+      - Firebase: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLiveList'
+          description: ''
+  /api/v1/admin/lives/{id}/stop/:
+    post:
+      operationId: admin_lives_stop_create
+      description: 'Arreter un direct : tout le monde est deconnecte, le vendeur recoit
+        le motif.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+        required: true
+      security:
+      - Firebase: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Live'
+          description: ''
   /api/v1/admin/me/:
     get:
       operationId: admin_me_retrieve
@@ -2738,6 +2862,21 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/admin/points/:
+    get:
+      operationId: admin_points_retrieve
+      description: Ce que les points engagent, et leurs mouvements sur 30 jours.
+      tags:
+      - admin
+      security:
+      - Firebase: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PointsSummary'
+          description: ''
   /api/v1/admin/products/:
     get:
       operationId: admin_products_list
@@ -3464,6 +3603,11 @@ paths:
       description: Liste paginee ; `filters` = parametres d'URL acceptes -> champ
         filtre.
       parameters:
+      - in: query
+        name: cause
+        schema:
+          type: string
+        description: Filtre sur `cause`.
       - name: page
         required: false
         in: query
@@ -3486,6 +3630,11 @@ paths:
         schema:
           type: string
         description: Filtre sur `current_status`.
+      - in: query
+        name: type
+        schema:
+          type: string
+        description: Filtre sur `type`.
       tags:
       - admin
       security:
@@ -3503,6 +3652,11 @@ paths:
         filtre.
       parameters:
       - in: query
+        name: cause
+        schema:
+          type: string
+        description: Filtre sur `cause`.
+      - in: query
         name: seller
         schema:
           type: string
@@ -3512,6 +3666,11 @@ paths:
         schema:
           type: string
         description: Filtre sur `current_status`.
+      - in: query
+        name: type
+        schema:
+          type: string
+        description: Filtre sur `type`.
       tags:
       - admin
       requestBody:
@@ -3530,6 +3689,41 @@ paths:
       - Firebase: []
       responses:
         '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffSanction'
+          description: ''
+  /api/v1/admin/sanctions/{id}/revoke/:
+    post:
+      operationId: admin_sanctions_revoke_create
+      description: Lever une sanction en vigueur. Un recours en attente est accepte
+        avec le meme motif.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+        required: true
+      security:
+      - Firebase: []
+      responses:
+        '200':
           content:
             application/json:
               schema:
@@ -4499,9 +4693,30 @@ paths:
                 $ref: '#/components/schemas/User'
           description: ''
   /api/v1/admin/users/{id}/points/:
+    get:
+      operationId: admin_users_points_retrieve
+      description: Points d'une personne ; geste commercial en points (jamais en argent).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - Firebase: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPoints'
+          description: ''
     post:
       operationId: admin_users_points_create
-      description: Geste commercial en points (jamais en argent).
+      description: Points d'une personne ; geste commercial en points (jamais en argent).
       parameters:
       - in: path
         name: id
@@ -6029,6 +6244,22 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/features/:
+    get:
+      operationId: features_retrieve
+      description: 'Fonctions ouvertes par l''administrateur : l''app cache les autres.'
+      tags:
+      - features
+      security:
+      - Firebase: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Features'
+          description: ''
   /api/v1/flash-sales/:
     get:
       operationId: flash_sales_list
@@ -6201,6 +6432,143 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedLiveList'
           description: ''
+  /api/v1/lives/{id}/:
+    get:
+      operationId: lives_retrieve
+      description: 'Un direct, meme termine : l''app affiche alors la fin et ses produits.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - lives
+      security:
+      - Firebase: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Live'
+          description: ''
+  /api/v1/lives/{id}/connection/:
+    post:
+      operationId: lives_connection_create
+      description: Entrer comme spectateur, avec ou sans compte.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - lives
+      security:
+      - Firebase: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveConnection'
+          description: ''
+  /api/v1/lives/{id}/messages/:
+    get:
+      operationId: lives_messages_list
+      description: 'GET : les 50 derniers commentaires, du plus ancien au plus recent.
+        POST : commenter.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - lives
+      security:
+      - Firebase: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LiveMessage'
+          description: ''
+    post:
+      operationId: lives_messages_create
+      description: 'GET : les 50 derniers commentaires, du plus ancien au plus recent.
+        POST : commenter.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - lives
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LiveMessageInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LiveMessageInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LiveMessageInputRequest'
+        required: true
+      security:
+      - Firebase: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveMessage'
+          description: ''
+  /api/v1/lives/{id}/messages/{message}/:
+    delete:
+      operationId: lives_messages_destroy
+      description: 'Retirer un commentaire : le sien, ou n''importe lequel dans son
+        propre direct.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: message
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: mute
+        schema:
+          type: boolean
+          default: false
+        description: L'auteur ne peut plus commenter ce direct.
+      tags:
+      - lives
+      security:
+      - Firebase: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/me/:
     get:
       operationId: me_retrieve
@@ -8455,8 +8823,10 @@ paths:
   /api/v1/seller/claims/:
     get:
       operationId: seller_claims_list
-      description: 'Reclamations sur les commandes de mes boutiques : celles auxquelles
-        je dois repondre.'
+      description: |-
+        Reclamations sur les commandes de mes boutiques : celles auxquelles je dois repondre.
+
+        Ouvert aussi a un vendeur suspendu : il termine ce qu'il a vendu.
       parameters:
       - name: page
         required: false
@@ -8673,6 +9043,41 @@ paths:
                 $ref: '#/components/schemas/GroupBuy'
           description: ''
   /api/v1/seller/lives/:
+    get:
+      operationId: seller_lives_list
+      description: Mes directs, les plus recents d'abord (100 au plus).
+      parameters:
+      - in: query
+        name: shop
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: status
+        schema:
+          enum:
+          - scheduled
+          - live
+          - ended
+          type: string
+          minLength: 1
+        description: |-
+          * `scheduled` - Programme
+          * `live` - En direct
+          * `ended` - Termine
+      tags:
+      - seller
+      security:
+      - Firebase: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Live'
+          description: ''
     post:
       operationId: seller_lives_create
       description: 'Base : espace vendeur actif exige (D-020), objets de CE vendeur
@@ -8700,6 +9105,79 @@ paths:
               schema:
                 $ref: '#/components/schemas/Live'
           description: ''
+  /api/v1/seller/lives/{id}/:
+    get:
+      operationId: seller_lives_retrieve
+      description: 'Base : espace vendeur actif exige (D-020), objets de CE vendeur
+        seulement.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      security:
+      - Firebase: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Live'
+          description: ''
+    patch:
+      operationId: seller_lives_partial_update
+      description: 'Base : espace vendeur actif exige (D-020), objets de CE vendeur
+        seulement.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLiveUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLiveUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLiveUpdateRequest'
+      security:
+      - Firebase: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Live'
+          description: ''
+    delete:
+      operationId: seller_lives_destroy
+      description: Annuler un direct qui n'a pas commence.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      security:
+      - Firebase: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/seller/lives/{id}/end/:
     post:
       operationId: seller_lives_end_create
@@ -8726,8 +9204,9 @@ paths:
   /api/v1/seller/lives/{id}/start/:
     post:
       operationId: seller_lives_start_create
-      description: 'Demarre le direct : les prix de direct s''appliquent, les abonnes
-        sont prevenus.'
+      description: |-
+        Demarre le direct : les prix de direct s'appliquent, les abonnes sont prevenus. Rappeler
+        cette route apres une coupure rend un nouveau code d'entree, sans prevenir une autre fois.
       parameters:
       - in: path
         name: id
@@ -8737,17 +9216,6 @@ paths:
         required: true
       tags:
       - seller
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/StreamRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/StreamRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/StreamRequest'
       security:
       - Firebase: []
       responses:
@@ -8755,7 +9223,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Live'
+                $ref: '#/components/schemas/HostedLive'
           description: ''
   /api/v1/seller/orders/:
     get:
@@ -9734,8 +10202,7 @@ paths:
   /api/v1/seller/quality/:
     get:
       operationId: seller_quality_retrieve
-      description: 'Base : espace vendeur actif exige (D-020), objets de CE vendeur
-        seulement.'
+      description: 'Ouvert aussi a un vendeur suspendu : il doit comprendre pourquoi.'
       tags:
       - seller
       security:
@@ -13300,7 +13767,11 @@ components:
           type: boolean
         points:
           type: boolean
+        lives:
+          type: boolean
+          description: Faux aussi sans service vidéo configuré.
       required:
+      - lives
       - points
       - sanctions
     FlashSale:
@@ -13618,6 +14089,16 @@ components:
           type: string
       required:
       - status
+    HostedLive:
+      type: object
+      properties:
+        live:
+          $ref: '#/components/schemas/Live'
+        connection:
+          $ref: '#/components/schemas/LiveConnection'
+      required:
+      - connection
+      - live
     ImportError:
       type: object
       properties:
@@ -14540,7 +15021,8 @@ components:
           description: 'Offre acceptee : remplace produit et quantite.'
     Live:
       type: object
-      description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
+      description: '`viewers` est releve chaque minute ; dans la salle, l''app a le
+        compte exact.'
       properties:
         id:
           type: string
@@ -14554,15 +15036,28 @@ components:
         title:
           type: string
           maxLength: 150
-        provider_stream_id:
-          type: string
-          maxLength: 120
         starts_at:
           type: string
           format: date-time
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
         ended_at:
           type: string
           format: date-time
+          nullable: true
+        viewers:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        peak_viewers:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        pinned_product:
+          allOf:
+          - $ref: '#/components/schemas/ProductLink'
           nullable: true
         current_status:
           allOf:
@@ -14580,6 +15075,22 @@ components:
       - shop_name
       - starts_at
       - title
+    LiveConnection:
+      type: object
+      properties:
+        url:
+          type: string
+          description: Adresse du service vidéo (wss://…).
+        token:
+          type: string
+          description: Code d'entrée ; en redemander un pour revenir.
+        expires_in:
+          type: integer
+          description: Secondes pour entrer.
+      required:
+      - expires_in
+      - token
+      - url
     LiveInputRequest:
       type: object
       properties:
@@ -14601,6 +15112,43 @@ components:
       - shop
       - starts_at
       - title
+    LiveMessage:
+      type: object
+      description: Le meme objet que celui recu dans la salle, plus `mine`.
+      properties:
+        id:
+          type: string
+          format: uuid
+        author_name:
+          type: string
+          description: Prénom, ou nom de la boutique ; parfois vide.
+        is_seller:
+          type: boolean
+        mine:
+          type: boolean
+          description: Écrit par la personne connectée. Absent des événements de la
+            salle.
+        body:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - author_name
+      - body
+      - created_at
+      - id
+      - is_seller
+      - mine
+    LiveMessageInputRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - body
     LiveProduct:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
@@ -14635,6 +15183,14 @@ components:
           nullable: true
       required:
       - product
+    LiveSessionLink:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+      required:
+      - id
     LiveStatusEnum:
       enum:
       - scheduled
@@ -16490,6 +17046,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/StaffKyc'
+    PaginatedStaffLiveMessageList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffLiveMessage'
     PaginatedStaffMemberList:
       type: object
       required:
@@ -17220,6 +17799,26 @@ components:
           type: integer
           maximum: 32767
           minimum: 0
+    PatchedLiveUpdateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 150
+        starts_at:
+          type: string
+          format: date-time
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/LiveProductInputRequest'
+          description: Liste complète.
+        pinned_product:
+          type: string
+          format: uuid
+          nullable: true
+          description: Le produit montré en ce moment.
     PatchedMeRequest:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
@@ -18219,10 +18818,35 @@ components:
           description: 1 point = 1 XAF de remise au panier
         earned_per_1000_xaf:
           type: integer
+        valid_days:
+          type: integer
+          description: Durée de vie des points gagnés (jours).
+        max_share_percent:
+          type: integer
+          description: Part maximale des articles payable en points et code Vytrix
+            (%).
+        next_expiry:
+          allOf:
+          - $ref: '#/components/schemas/PointsExpiry'
+          nullable: true
       required:
       - balance
       - earned_per_1000_xaf
       - enabled
+      - max_share_percent
+      - next_expiry
+      - valid_days
+    PointsExpiry:
+      type: object
+      properties:
+        points:
+          type: integer
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - expires_at
+      - points
     PointsGiftRequest:
       type: object
       properties:
@@ -18232,7 +18856,6 @@ components:
           maxLength: 255
         points:
           type: integer
-          maximum: 100000
           minimum: 1
         idempotency_key:
           type: string
@@ -18242,6 +18865,39 @@ components:
       - idempotency_key
       - points
       - reason
+    PointsMovement:
+      type: object
+      properties:
+        reason:
+          $ref: '#/components/schemas/Reason665Enum'
+        points:
+          type: integer
+          description: 'Négatif : points utilisés ou expirés.'
+        count:
+          type: integer
+      required:
+      - count
+      - points
+      - reason
+    PointsSummary:
+      type: object
+      properties:
+        outstanding_points:
+          type: integer
+          description: 'Points encore utilisables : autant de XAF de remises à financer.'
+        holders:
+          type: integer
+        days:
+          type: integer
+        movements:
+          type: array
+          items:
+            $ref: '#/components/schemas/PointsMovement'
+      required:
+      - days
+      - holders
+      - movements
+      - outstanding_points
     PointsTransaction:
       type: object
       description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
@@ -18255,7 +18911,7 @@ components:
           maximum: 2147483647
           minimum: -2147483648
         reason:
-          $ref: '#/components/schemas/PointsTransactionReasonEnum'
+          $ref: '#/components/schemas/Reason665Enum'
         expires_at:
           type: string
           format: date-time
@@ -18269,22 +18925,6 @@ components:
       - delta
       - id
       - reason
-    PointsTransactionReasonEnum:
-      enum:
-      - referral
-      - purchase
-      - redeem
-      - given_back
-      - expiry
-      - adjustment
-      type: string
-      description: |-
-        * `referral` - Parrainage
-        * `purchase` - Achat
-        * `redeem` - Utilisation
-        * `given_back` - Rendu
-        * `expiry` - Expiration
-        * `adjustment` - Geste de Vytrix
     PopularSearch:
       type: object
       properties:
@@ -19145,6 +19785,22 @@ components:
       - from_zone
       - partner
       - to_zone
+    Reason665Enum:
+      enum:
+      - referral
+      - purchase
+      - redeem
+      - given_back
+      - expiry
+      - adjustment
+      type: string
+      description: |-
+        * `referral` - Parrainage
+        * `purchase` - Achat
+        * `redeem` - Utilisation
+        * `given_back` - Rendu
+        * `expiry` - Expiration
+        * `adjustment` - Geste de Vytrix
     ReasonRequest:
       type: object
       properties:
@@ -19714,9 +20370,18 @@ components:
           $ref: '#/components/schemas/TypeC8aEnum'
         cause:
           $ref: '#/components/schemas/CauseEnum'
+        comment:
+          type: string
+          maxLength: 255
+        automatic:
+          type: boolean
         order:
           allOf:
           - $ref: '#/components/schemas/OrderLink'
+          nullable: true
+        order_number:
+          type: string
+          readOnly: true
           nullable: true
         current_status:
           $ref: '#/components/schemas/SanctionStatusEnum'
@@ -19728,11 +20393,59 @@ components:
           type: string
           format: date-time
           nullable: true
+        can_contest:
+          type: boolean
+          readOnly: true
+        contest_before:
+          type: string
+          format: date-time
+          readOnly: true
+        appeal:
+          allOf:
+          - $ref: '#/components/schemas/SanctionAppealState'
+          nullable: true
+          readOnly: true
       required:
+      - appeal
+      - can_contest
       - cause
+      - contest_before
       - created_at
       - id
+      - order_number
       - type
+    SanctionAppealState:
+      type: object
+      description: Ou en est le recours, vu par le vendeur.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        body:
+          type: string
+        current_status:
+          $ref: '#/components/schemas/AppealStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        decision:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Reponse de Vytrix, null en attendant.
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+      required:
+      - body
+      - created_at
+      - decided_at
+      - decision
+      - id
     SanctionInputRequest:
       type: object
       properties:
@@ -19741,9 +20454,32 @@ components:
           format: uuid
         cause:
           $ref: '#/components/schemas/CauseEnum'
+        type:
+          default: ''
+          description: |-
+            Vide : avertissement, puis suspension en cas de recidive.
+
+            * `warning` - Avertissement
+            * `suspension` - Suspension
+          oneOf:
+          - $ref: '#/components/schemas/SanctionInputTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        comment:
+          type: string
+          default: ''
+          description: Lu par le vendeur.
+          maxLength: 255
       required:
       - cause
       - seller
+    SanctionInputTypeEnum:
+      enum:
+      - warning
+      - suspension
+      type: string
+      description: |-
+        * `warning` - Avertissement
+        * `suspension` - Suspension
     SanctionLink:
       type: object
       properties:
@@ -20731,6 +21467,39 @@ components:
       - kind
       - seq
       - to_city
+    StaffLiveMessage:
+      type: object
+      description: '`ModelSerializer` dont chaque cle etrangere sort en objet.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        live:
+          $ref: '#/components/schemas/LiveSessionLink'
+        author_email:
+          type: string
+          format: email
+          readOnly: true
+        body:
+          type: string
+          maxLength: 200
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        removed_at:
+          type: string
+          format: date-time
+          nullable: true
+        author_muted:
+          type: boolean
+      required:
+      - author_email
+      - body
+      - created_at
+      - id
+      - live
     StaffMe:
       type: object
       properties:
@@ -21140,9 +21909,18 @@ components:
           $ref: '#/components/schemas/TypeC8aEnum'
         cause:
           $ref: '#/components/schemas/CauseEnum'
+        comment:
+          type: string
+          maxLength: 255
+        automatic:
+          type: boolean
         order:
           allOf:
           - $ref: '#/components/schemas/OrderLink'
+          nullable: true
+        order_number:
+          type: string
+          readOnly: true
           nullable: true
         current_status:
           $ref: '#/components/schemas/SanctionStatusEnum'
@@ -21154,16 +21932,27 @@ components:
           type: string
           format: date-time
           nullable: true
-        order_number:
-          type: string
+        can_contest:
+          type: boolean
           readOnly: true
+        contest_before:
+          type: string
+          format: date-time
+          readOnly: true
+        appeal:
+          allOf:
+          - $ref: '#/components/schemas/SanctionAppealState'
           nullable: true
+          readOnly: true
         seller:
           allOf:
           - $ref: '#/components/schemas/SanctionedSeller'
           readOnly: true
       required:
+      - appeal
+      - can_contest
       - cause
+      - contest_before
       - created_at
       - id
       - order_number
@@ -21548,13 +22337,6 @@ components:
       required:
       - media
       - shop
-    StreamRequest:
-      type: object
-      properties:
-        stream_id:
-          type: string
-          default: ''
-          maxLength: 120
     SubscribeRequest:
       type: object
       properties:
@@ -21625,12 +22407,14 @@ components:
       - product
       - shop
       - video
+      - live
       - user
       type: string
       description: |-
         * `product` - Produit
         * `shop` - Boutique
         * `video` - Video
+        * `live` - Direct
         * `user` - Personne
     TextRequest:
       type: object
@@ -21914,6 +22698,18 @@ components:
       required:
       - id
       - full_name
+    UserPoints:
+      type: object
+      properties:
+        balance:
+          type: integer
+        last_movements:
+          type: array
+          items:
+            $ref: '#/components/schemas/PointsTransaction'
+      required:
+      - balance
+      - last_movements
     UserSeller:
       type: object
       properties:

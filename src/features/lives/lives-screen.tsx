@@ -7,9 +7,12 @@ import { StatusBadge } from '@/components/data/status-badge';
 import { Button } from '@/components/ui/button';
 import { useFeatures } from '@/hooks/use-features';
 import { useStatusOptions } from '@/hooks/use-status';
+import { api } from '@/lib/api/client';
 import { unwrap } from '@/lib/api/page';
-import { upcomingApi, type Live } from '@/lib/api/upcoming';
+import type { components } from '@/lib/api/schema';
 import { LiveDialog } from './live-dialog';
+
+type Live = components['schemas']['Live'];
 
 const LIVES = ['admin', 'lives'] as const;
 
@@ -25,7 +28,7 @@ function StopButton({ live }: { live: Live }) {
       invalidate={[LIVES]}
       onConfirm={async (reason) =>
         unwrap(
-          await upcomingApi.POST('/api/v1/admin/lives/{id}/stop/', {
+          await api.POST('/api/v1/admin/lives/{id}/stop/', {
             params: { path: { id: live.id } },
             body: { reason }
           })
@@ -59,9 +62,9 @@ export function LivesScreen() {
       header: t('viewers'),
       cell: (l) =>
         l.current_status === 'live'
-          ? t('viewersNow', { now: l.viewers, peak: l.peak_viewers })
+          ? t('viewersNow', { now: l.viewers ?? 0, peak: l.peak_viewers ?? 0 })
           : l.current_status === 'ended'
-            ? t('viewersPeak', { peak: l.peak_viewers })
+            ? t('viewersPeak', { peak: l.peak_viewers ?? 0 })
             : '—'
     },
     {
@@ -89,7 +92,7 @@ export function LivesScreen() {
         columns={columns}
         filters={[{ name: 'status', label: t('status'), options: statuses }]}
         fetchPage={async (query) =>
-          unwrap(await upcomingApi.GET('/api/v1/admin/lives/', { params: { query } }))
+          unwrap(await api.GET('/api/v1/admin/lives/', { params: { query } }))
         }
       />
       {opened && <LiveDialog live={opened} onClose={() => setOpened(null)} />}
