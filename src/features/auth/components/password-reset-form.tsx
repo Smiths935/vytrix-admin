@@ -39,7 +39,7 @@ export function PasswordResetForm({
     }
   }
 
-  async function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.SubmitEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);

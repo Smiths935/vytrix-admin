@@ -36,7 +36,7 @@ function TicketDialog({ initial, onClose }: { initial: Ticket; onClose: () => vo
   const { run, busy } = useStaffAction([KEY]);
   const { data: me } = useQuery(staffMeQuery);
 
-  async function reply(e: React.FormEvent) {
+  async function reply(e: React.SubmitEvent) {
     e.preventDefault();
     await run(async () => {
       const message = unwrap(

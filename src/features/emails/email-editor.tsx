@@ -92,7 +92,7 @@ export function EmailEditor({ mail, onClose }: { mail: Email; onClose: () => voi
     field?.focus();
   }
 
-  async function save(e: React.FormEvent) {
+  async function save(e: React.SubmitEvent) {
     e.preventDefault();
     await run(async () => setTexts(textsOf(await saveEmail(mail, texts))));
   }

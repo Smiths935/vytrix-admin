@@ -51,7 +51,7 @@ function DecisionForm({ claim, onDone }: { claim: Claim; onDone: () => void }) {
   // Partial needs an amount; an empty return means the full price of the items.
   const ready = outcome !== '' && reasoning.trim() && (outcome !== 'partial_refund' || amount);
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.SubmitEvent) {
     e.preventDefault();
     if (outcome === '') return;
     const ok = await run(async () =>

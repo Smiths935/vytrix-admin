@@ -117,6 +117,7 @@ function InfobarProvider({
   // Preserve the current infobar state when switching between mobile and desktop.
   React.useEffect(() => {
     if (isMobile) {
+      // oxlint-disable-next-line react/set-state-in-effect -- intentional: the viewport is the external system
       setOpenMobile(open);
     } else {
       setOpen(openMobile);
@@ -140,6 +141,7 @@ function InfobarProvider({
   // Clear content and close infobar when pathname changes
   React.useEffect(() => {
     if (contentPathname !== null && contentPathname !== pathname) {
+      // oxlint-disable-next-line react/set-state-in-effect -- intentional: navigation is the external system
       setIsPathnameChanging(true);
       setContent(null);
       setContentPathname(null);

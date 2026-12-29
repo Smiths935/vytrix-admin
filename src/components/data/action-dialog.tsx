@@ -68,7 +68,7 @@ export function ActionDialog({
   const [reason, setReason] = useState('');
   const { run, busy } = useStaffAction(invalidate);
 
-  async function confirm(e: React.FormEvent) {
+  async function confirm(e: React.SubmitEvent) {
     e.preventDefault();
     if (await run(() => onConfirm(reason.trim()))) setOpen(false);
   }
