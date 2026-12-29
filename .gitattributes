@@ -1,0 +1,9 @@
+# Line endings stay LF in the repo and in the working tree. Without this,
+# core.autocrlf rewrites files on checkout under Windows and tools report
+# phantom changes: `git status` lists a file that `git diff` does not see.
+# That is what made `format:check` flag 292 files whose content never changed.
+* text=auto eol=lf
+
+# Binaries are never converted.
+*.png binary
+*.ico binary
