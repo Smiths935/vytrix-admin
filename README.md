@@ -1,3 +1,9 @@
+> **Vytrix — à lire avant la suite.** Ce README est celui du starter amont. Dans ce dépôt :
+> le gestionnaire est **pnpm**, pas `bun` (`pnpm install`, `pnpm dev`) — `bun` n'est pas installé,
+> et les scripts qui l'appelaient ont été corrigés. Le hook `pre-push` lance `pnpm run build`.
+> Les instructions de clonage ci-dessous concernent le starter d'origine, pas Vytrix.
+> Travail en cours : `docs/A-FAIRE.md`.
+
 <h1 align="center">Admin Dashboard Template with Next.js &amp; Shadcn UI</h1>
 
 <div align="center">Free, open source admin dashboard starter built with Next.js 16, shadcn/ui, Tailwind CSS, and TypeScript</div>
